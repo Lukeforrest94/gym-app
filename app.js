@@ -26,9 +26,11 @@ const entry=(x)=>({kind:x.kind,ph:x.ph,n:x.n,half:x.half,deload:x.deload,c:x.c,s
 const lift=(id,kind)=>memo(`l${id}|${kind}`,()=>{
  const base=ST.get(`lifts/${id}-${kind}`),c=conf(id),p0=c.phases[0];let st=base?{w:base.w,ph:base.ph||p0,strikes:0}:null,why=base?.why||'';const from=base?.from||0;
  if(!st){const first=workouts().find(w=>w.ex.some(x=>x.id==id&&x.kind==kind)),lim=first?first.start:Infinity;
-  if(kind=='main'){let b=null;for(const h of hist(id))if(h.t<lim&&h.t>Math.min(lim,Date.now())-90*DAY)for(const s of work(h.sets))if(s.w&&s.r<=15){const v=E.e5rm(s.w,Math.min(s.r,12));if(!b||v>b.v)b={v,s,t:h.t}}
-   st=b?{w:E.start(c,p0,b.v),ph:p0,strikes:0}:{w:null,ph:p0,strikes:0};why=b?`Starts from ${kg(b.s.w)} × ${b.s.r} on ${nice(b.t)}`:''}
-  else{const h=hist(id).filter(h=>h.t<lim).pop(),l=h&&h.t>Math.min(lim,Date.now())-90*DAY&&work(h.sets).pop();st={w:l?l.w:null};why=l?`Last used ${nice(h.t)}`:''}}
+  // Start from the latest session, not the best one, and lighter the longer the gap. Over about a year: find it again
+  const h=hist(id).filter(h=>h.t<lim&&work(h.sets).some(s=>s.w>0)).pop(),gap=h?(Math.min(lim,Date.now())-h.t)/DAY:999,ease=gap<=45?1:gap<=120?.9:gap<=240?(kind=='main'?.8:.7):gap<=400?.7:0,light=ease<1?', lighter after the break':'';
+  if(kind=='main'){let b=null;if(ease)for(const s of work(h.sets))if(s.w>0&&s.r<=15){const v=E.e5rm(s.w,Math.min(s.r,12));if(!b||v>b.v)b={v,s}}
+   st=b?{w:E.start(c,p0,b.v*ease),ph:p0,strikes:0}:{w:null,ph:p0,strikes:0};why=b?`From ${kg(b.s.w)} × ${b.s.r} on ${nice(h.t)}${light}`:''}
+  else{const l=ease&&work(h.sets).filter(s=>s.w>0).pop();st={w:l?(l.r<10?E.start(c,12,E.e5rm(l.w,l.r)*ease):ease<1?E.floorTo(l.w*ease,c.rd):l.w):null};why=l?`From ${kg(l.w)} kg on ${nice(h.t)}${light}`:''}}
  for(const w of workouts())if(w.start>from)for(const x of w.ex)if(x.id==id&&x.kind==kind){const r=E.next(st,entry({...x,deload:w.deload}));st=r.st;if(r.res!='none')why=r.msg}
  return{...st,why}});
 // Any session can be done in any order. The suggestion is simply the one left longest
@@ -36,7 +38,7 @@ const lastOf=id=>workouts().filter(w=>w.sid==id).pop()?.start||0;
 const nextIdx=()=>{const t=plan().sessions.map(s=>lastOf(s.id));return t.indexOf(Math.min(...t))};
 const ago=t=>{const d=Math.round((+fd(dk(new Date()))-+fd(dk(new Date(t))))/DAY);return d<1?'Today':d<2?'Yesterday':d<28?d+' days ago':nice(t)};
 const bodyLog=()=>memo('b',()=>ST.all('body').map(([d,v])=>({d,...v})).sort((a,b)=>a.d<b.d?-1:1)),bw=()=>{const l=bodyLog().filter(x=>x.w).pop();return l?l.w:null};
-const strength=id=>{const b=best(id,90),B=bw();if(!b||!B)return null;const db=X(id)[2]=='db',m=E.mult(b.v*(db?2:1),B),L=E.level(plan().std,X(id)[4].std,B,b.v);return{b,m,L,db}};
+const strength=id=>{const b=best(id,45),B=bw();if(!b||!B)return null;const db=X(id)[2]=='db',m=E.mult(b.v*(db?2:1),B),L=E.level(plan().std,X(id)[4].std,B,b.v);return{b,m,L,db}};
 const setsFor=(k,ph,n)=>k=='main'?E.SETS[ph]:n;
 const setsN=(x,deload,ph)=>{const n=setsFor(x[1],ph,x[2]);return deload?Math.ceil(n/2):n};
 
@@ -71,8 +73,8 @@ wo(id){const w=workouts().find(x=>x.id==id);if(!w)return V.hist();return`<button
 str(){const P=plan(),B=bw(),ids=[...new Set(P.sessions.flatMap(s=>s.ex.filter(x=>x[1]=='main').map(x=>x[0])))],row=id=>{const s=strength(id),l=lift(id,'main');
   return`<button data-a="lift" data-id="${id}" style="display:block;padding:14px 0"><span class="row sp"><span class="b">${esc(X(id)[0])}</span>${s&&s.L?`<span class="tag ${s.L.n>=3?'g':''}">${s.L.name}</span>`:''}</span>
   ${s?`<span class="row" style="align-items:baseline;margin:2px 0 6px"><span style="font-size:28px;font-weight:700;flex:none" class="num">${s.m.x.toFixed(2)}×</span><span class="mut sm">bodyweight. Est. 1RM ${fmt(s.b.v)} kg${s.db?' each hand, both counted':''}</span></span>
-  <span class="trk" style="display:block"><i style="width:${s.L?s.L.prog*100:0}%"></i></span><span class="mut sm">${s.L&&s.L.next?`${s.L.next} at ${fmt(s.L.at)} kg${s.db?' each':''}. `:''}${s.m.next}× at ${fmt(s.m.at/(s.db?2:1))} kg${s.db?' each':''}</span>`:`<span class="mut sm">No sets in the last 90 days${best(id)?`. Old best ${kg(best(id).w)} × ${best(id).r}, ${nice(best(id).t)}`:''}</span>`}</button>`};
- return`<h1>Strength</h1><p class="mut" style="margin-top:6px">${B?`Against your last weigh-in, ${kg(B)} kg. Best sets from the last 90 days.`:'Log your weight in Me to see bodyweight multiples.'}</p><div class="list" style="margin-top:10px">${ids.map(row).join('')}</div>
+  <span class="trk" style="display:block"><i style="width:${s.L?s.L.prog*100:0}%"></i></span><span class="mut sm">${s.L&&s.L.next?`${s.L.next} at ${fmt(s.L.at)} kg${s.db?' each':''}. `:''}${s.m.next}× at ${fmt(s.m.at/(s.db?2:1))} kg${s.db?' each':''}</span>`:`<span class="mut sm">No sets in the last 6 weeks${best(id)?`. Old best ${kg(best(id).w)} × ${best(id).r}, ${nice(best(id).t)}`:''}</span>`}</button>`};
+ return`<h1>Strength</h1><p class="mut" style="margin-top:6px">${B?`Against your last weigh-in, ${kg(B)} kg. Best sets from the last 6 weeks.`:'Log your weight in Me to see bodyweight multiples.'}</p><div class="list" style="margin-top:10px">${ids.map(row).join('')}</div>
  <p class="mut sm">Beginner beats about 5% of lifters, Novice 20%, Intermediate 50%, Advanced 80%, Elite 95%. Figures: strengthlevel.com, male, your bodyweight.</p>`},
 lift(id){const x=X(id),h=hist(id),b=best(id),c=conf(id),kinds=['main','acc','abs'].filter(k=>plan().sessions.some(s=>s.ex.some(e=>e[0]==id&&e[1]==k)));
  const pts=h.map(q=>({t:q.t,y:Math.max(0,...work(q.sets).map(s=>E.e1rm(s.w,s.r)))})).filter(p=>p.y);
