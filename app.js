@@ -31,7 +31,10 @@ const lift=(id,kind)=>memo(`l${id}|${kind}`,()=>{
   else{const h=hist(id).filter(h=>h.t<lim).pop(),l=h&&h.t>Math.min(lim,Date.now())-90*DAY&&work(h.sets).pop();st={w:l?l.w:null};why=l?`Last used ${nice(h.t)}`:''}}
  for(const w of workouts())if(w.start>from)for(const x of w.ex)if(x.id==id&&x.kind==kind){const r=E.next(st,entry({...x,deload:w.deload}));st=r.st;if(r.res!='none')why=r.msg}
  return{...st,why}});
-const nextIdx=()=>{const s=plan().sessions,w=workouts().filter(w=>s.some(x=>x.id==w.sid)).pop();return w?(s.findIndex(x=>x.id==w.sid)+1)%s.length:0};
+// Any session can be done in any order. The suggestion is simply the one left longest
+const lastOf=id=>workouts().filter(w=>w.sid==id).pop()?.start||0;
+const nextIdx=()=>{const t=plan().sessions.map(s=>lastOf(s.id));return t.indexOf(Math.min(...t))};
+const ago=t=>{const d=Math.round((+fd(dk(new Date()))-+fd(dk(new Date(t))))/DAY);return d<1?'Today':d<2?'Yesterday':d<28?d+' days ago':nice(t)};
 const bodyLog=()=>memo('b',()=>ST.all('body').map(([d,v])=>({d,...v})).sort((a,b)=>a.d<b.d?-1:1)),bw=()=>{const l=bodyLog().filter(x=>x.w).pop();return l?l.w:null};
 const strength=id=>{const b=best(id,90),B=bw();if(!b||!B)return null;const db=X(id)[2]=='db',m=E.mult(b.v*(db?2:1),B),L=E.level(plan().std,X(id)[4].std,B,b.v);return{b,m,L,db}};
 const setsFor=(k,ph,n)=>k=='main'?E.SETS[ph]:n;
@@ -42,8 +45,6 @@ function chart(pts,unit='kg'){if(pts.length<2)return'<p class="mut sm">The chart
  const W=340,H=170,a=Math.min(...pts.map(p=>p.y)),b=Math.max(...pts.map(p=>p.y)),pd=(b-a||2)*.15,lo=a-pd,hi=b+pd,t0=pts[0].t,t1=pts[pts.length-1].t||t0+1;
  const x=t=>6+(t-t0)/(t1-t0||1)*(W-56),y=v=>12+(hi-v)/(hi-lo)*(H-40),P=pts.map(p=>[x(p.t),y(p.y)]);
  return`<svg class="ch" viewBox="0 0 ${W} ${H}" role="img" aria-label="From ${kg(pts[0].y)} to ${kg(pts[pts.length-1].y)} ${unit}">${[a,b].map(v=>`<line x1="6" x2="${W-50}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${W-46}" y="${y(v)+4}" font-size="13" fill="var(--mut)">${Math.round(v*10)/10} ${unit}</text>`).join('')}<polyline fill="none" stroke="var(--acc)" stroke-width="2.5" points="${P.map(p=>p.join()).join(' ')}"/>${P.length<40?P.map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3.5" fill="var(--bg)" stroke="var(--acc)" stroke-width="2"/>`).join(''):''}<text x="6" y="${H-6}" font-size="13" fill="var(--mut)">${nice(t0)}</text><text x="${W-50}" y="${H-6}" font-size="13" text-anchor="end" fill="var(--mut)">${nice(t1)}</text></svg>`}
-const PC={25:['#d8392b',74],20:['#2f66d6',74],15:['#f0b429',62],10:['#2f9e55',50],5:['#eef1f5',38],2.5:['#d8392b',28],1.25:['#aeb9c6',22]};
-const barbell=w=>{const p=E.plates(w,cfg().bar);if(!p)return'';const h=p.map(x=>`<b style="background:${PC[x][0]};height:${PC[x][1]}px"></b>`);return`<div class="bar" aria-hidden="true"><u></u>${[...h].reverse().join('')}<u style="flex:4"></u>${h.join('')}<u></u></div>`};
 const plateTxt=w=>{const p=E.plates(w,cfg().bar);return p?(p.length?'Each side: '+p.join(' + '):'Empty bar'):''};
 const rxTxt=(x,deload)=>{const l=lift(x[0],x[1]);return`${setsN(x,deload,l.ph)}×${x[1]=='main'?l.ph:x[1]=='abs'?'10–15':12}`};
 const wTxt=(id,l)=>l.w==null?'Find weight':X(id)[2]=='bw'&&!l.w?'Bodyweight':kg(l.w)+' kg'+(X(id)[2]=='db'?' each':'');
@@ -52,17 +53,15 @@ let tab='train',view=null,fday=dk(new Date());
 
 // ---------- screens ----------
 const V={
-train(){const P=plan(),i=nextIdx(),s=P.sessions[i],c=cfg(),m=s.ex.filter(x=>x[1]=='main'),l0=lift(m[0][0],'main');
- const since=workouts().filter(w=>!w.deload&&w.start>(workouts().filter(w=>w.deload).pop()?.start||0)).length;
- return`<div class="hero"><p class="mut">Next up, ${i+1} of ${P.sessions.length}${c.deload?', deload':''}</p><h1>${esc(s.name)}</h1>
- ${X(m[0][0])[2]=='bb'&&l0.w?barbell(l0.w):'<div style="height:12px"></div>'}
- ${s.ex.map(x=>{const l=lift(x[0],x[1]);return`<div class="ln"><span class="${x[1]=='main'?'b':'mut'}">${esc(X(x[0])[0])}</span><span class="num" style="white-space:nowrap">${rxTxt(x,c.deload)}, ${wTxt(x[0],l)}</span></div>`}).join('')}
- <button class="btn" data-a="start" data-id="${s.id}">Start workout</button><button class="btn" style="background:#2a3543" data-a="go" data-v="cardio">Log cardio</button></div>
- ${since>=30&&!c.deload?`<div class="tip" style="margin-top:14px">${since} sessions since a deload. Take a light week: half the sets at 90%.<br><button data-a="deload">Turn deload on</button></div>`:''}
- <div class="sec"><h2>All sessions</h2><div class="list">${P.sessions.map((s,k)=>{const w=workouts().filter(w=>w.sid==s.id).pop();return`<button data-a="session" data-id="${s.id}"><span class="grow"><span class="b">${k+1}. ${esc(s.name)}</span>${s.sub?` <span class="mut">${esc(s.sub)}</span>`:''}<br><span class="mut sm">${esc(s.ex.filter(x=>x[1]=='main').map(x=>X(x[0])[0]).join(', '))}</span></span><span class="mut sm">${w?nice(w.start):'Not done yet'}</span></button>`}).join('')}</div></div>`},
-session(id){const P=plan(),s=P.sessions.find(x=>x.id==id);return`<button data-a="back" class="btn line" style="width:auto;padding-left:0">Back</button><h1>${esc(s.name)}</h1>
+train(){const P=plan(),i=nextIdx(),c=cfg(),W=workouts(),since=W.filter(w=>!w.deload&&w.start>(W.filter(w=>w.deload).pop()?.start||0)).length;
+ return`<div class="row sp"><h1>Workout</h1><button class="btn line" style="width:auto;padding-right:0" data-a="go" data-v="cardio">Log cardio</button></div>
+ ${c.deload?'<div class="tip">Deload is on: half the sets, 90% weight.<br><button data-a="deload">Turn it off</button></div>':since>=30?`<div class="tip">${since} sessions since a deload. Take a light week: half the sets at 90%.<br><button data-a="deload">Turn deload on</button></div>`:''}
+ <h2 style="margin:14px 0 10px">ULPPL (${P.sessions.length})</h2>
+ <div class="cards">${P.sessions.map((s,k)=>{const t=lastOf(s.id);return`<button class="card" data-a="session" data-id="${s.id}"><span class="ct">${k+1} - ${esc(s.name)}</span>${s.sub?`<span class="sm b">${esc(s.sub)}</span>`:''}<span class="cx">${esc(s.ex.map(x=>`${setsN(x,c.deload,lift(x[0],x[1]).ph)} × ${X(x[0])[0]}`).join(', '))}</span><span class="cd"><span class="mut sm">${t?ago(t):'Not done yet'}</span>${k==i?'<span class="tag">Next</span>':''}</span></button>`}).join('')}</div>
+ <p class="mut sm" style="margin-top:14px">Do them in any order. Weights follow each lift, so skipping around doesn't break your progress. Next marks the one you've left longest.</p>`},
+session(id){const P=plan(),s=P.sessions.find(x=>x.id==id);return`<button data-a="back" class="btn line" style="width:auto;padding-left:0">Back</button><h1>${P.sessions.indexOf(s)+1} - ${esc(s.name)}</h1><p class="mut" style="margin-top:4px">Last done: ${lastOf(id)?ago(lastOf(id)):'never'}</p>
  <div class="list" style="margin-top:12px">${s.ex.map((x,k)=>{const l=lift(x[0],x[1]);return`<div><button class="grow" data-a="lift" data-id="${x[0]}"><span class="b">${esc(X(x[0])[0])}</span><br><span class="mut sm">${rxTxt(x,false)}, ${wTxt(x[0],l)}${l.strikes?'. Missed once':''}${x[4]?'. Superset with next':''}</span></button><button class="btn alt" style="width:auto" data-a="pedit" data-id="${id}" data-i="${k}">Edit</button></div>`}).join('')}</div>
- <button class="btn line" data-a="padd" data-id="${id}">Add exercise</button><button class="btn" data-a="start" data-id="${id}">Start workout</button>`},
+ <button class="btn line" data-a="padd" data-id="${id}">Add exercise</button><div style="height:60px"></div><div class="stick"><button class="btn" data-a="start" data-id="${id}">Start workout</button></div>`},
 hist(){const ws=workouts().slice().reverse(),wk=mon(new Date()),n=[...Array(8)].map((_,i)=>{const a=+add(wk,-7*(7-i)),b=+add(wk,-7*(6-i));let c=ws.filter(w=>w.start>=a&&w.start<b).length;for(const [,m] of ST.all('hist'))c+=m.w.filter(w=>w[0]>=a&&w[0]<b).length;return[a,c]});
  return`<h1>History</h1><div class="sec"><h2>Workouts per week</h2><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-items:end;height:120px">${n.map(([a,c])=>`<div style="text-align:center;font-size:13px" class="mut"><span class="b" style="color:var(--ink)">${c||''}</span><div style="height:${c*13}px;background:var(--accbg);border-radius:4px 4px 0 0"></div><span>${new Date(a).getDate()}/${new Date(a).getMonth()+1}</span></div>`).join('')}</div></div>
  <div class="sec list">${ws.length?ws.slice(0,60).map(w=>`<button data-a="wo" data-id="${w.id}"><span class="grow"><span class="b">${esc(w.name)}</span>${w.deload?' <span class="tag">Deload</span>':''}<br><span class="mut sm">${nice(w.start)}, ${Math.round((w.end-w.start)/6e4)} min, ${w.ex.reduce((a,x)=>a+work(x.sets).length,0)} sets</span></span></button>`).join(''):'<p class="mut">Finished workouts show here. To bring in your old ones, go to Me and import your Strong file.</p>'}</div>`},

@@ -39,11 +39,12 @@ nav div{max-width:720px;margin:auto;display:grid;grid-template-columns:repeat(5,
 nav button{min-height:62px;font-size:13px;text-align:center}nav button[aria-current=page]{color:#fff;font-weight:600}
 nav svg{display:block;margin:0 auto 3px;width:24px;height:24px}
 #resume{position:fixed;inset:auto 0 62px;z-index:5;background:var(--accbg);color:#fff;min-height:48px;width:100%;text-align:center;font-weight:600}
-/* next session hero */
-.hero{background:var(--bar);color:#fff;margin:-18px -16px 0;padding:22px 16px 20px}
-.hero .mut{color:#b6c2d1}.hero .ln{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-top:1px solid #35414f}
-.hero .btn{margin-top:14px}
-.bar{display:flex;align-items:center;height:78px;margin:12px 0 6px;overflow:hidden}.bar u{height:9px;background:#aeb9c6;flex:1;min-width:8px}.bar b{display:block;border-radius:3px;margin:0 1px;width:11px;color:transparent}
+/* workout cards */
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:10px;padding:14px;min-height:168px}
+.ct{font-size:18px;font-weight:600;line-height:1.25}.cx{color:var(--mut);font-size:15px;line-height:1.35;margin:8px 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
+.cd{margin-top:auto;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.stick{position:fixed;inset:auto 0 62px;z-index:4;background:var(--bg);padding:10px 16px}.stick .btn{max-width:688px;margin:auto}
 /* workout */
 #wo{position:fixed;inset:0;background:var(--bg);z-index:10;overflow-y:auto;overscroll-behavior:contain}
 .top{position:sticky;top:0;z-index:3;background:var(--bg);border-bottom:1px solid var(--line);height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 8px}
