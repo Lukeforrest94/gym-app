@@ -221,12 +221,20 @@ const savePlan=s=>{const p=ST.get('plan/current')||{};ST.put('plan/current',{...
 const clone=o=>JSON.parse(JSON.stringify(o)),val=i=>parseFloat(String($(i).value).replace(',','.'));
 
 // ---------- Strong import ----------
-function csv(t){const sep=(t.split('\n')[0].match(/;/g)||[]).length>3?';':',',R=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}else if(h=='"')q=true;else if(h==sep){r.push(c);c=''}else if(h=='\n'){r.push(c.replace(/\r$/,''));R.push(r);r=[];c=''}else c+=h}if(c||r.length){r.push(c);R.push(r)}return R}
-function importStrong(t){const R=csv(t.replace(/^\uFEFF/,'')),H=R[0].map(h=>h.trim().toLowerCase()),at=(...n)=>H.findIndex(h=>n.some(x=>h==x||h.startsWith(x+' ('))),i={d:at('date'),n:at('workout name'),e:at('exercise name'),o:at('set order'),w:at('weight'),u:at('weight unit'),r:at('reps'),q:at('rpe')};
- if(i.d<0||i.e<0||i.w<0||i.r<0)throw Error('That does not look like a Strong export');
+function csv(t,sep){const R=[];let r=[],c='',q=false;for(let i=0;i<t.length;i++){const h=t[i];if(q){if(h=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=h}else if(h=='"'&&!c.trim()){q=true;c=''}else if(h==sep){r.push(c);c=''}else if(h=='\n'){r.push(c);R.push(r);r=[];c=''}else c+=h}if(c||r.length){r.push(c);R.push(r)}return R}
+// Strong has changed its export layout over the years, so find the columns by what they are called, in any order or separator
+const COLS={d:h=>/^(date|start|workout date|started)/.test(h),n:h=>/^(workout|routine|template)( name| title)?$/.test(h)||h=='name'||h=='title',e:h=>/^exercise( name| title)?$/.test(h),o:h=>/^set( order| number| index| type)?$/.test(h),w:h=>/^weight(?! ?unit)/.test(h),u:h=>/^weight ?unit/.test(h),r:h=>/^reps?\b|^repetitions/.test(h),q:h=>/^rpe\b/.test(h)};
+function table(t){t=t.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');let seen='';
+ for(const sep of[',',';','\t','|']){const R=csv(t,sep);for(let k=0;k<Math.min(R.length,10);k++){const H=R[k].map(h=>h.replace(/[\s_\u00A0]+/g,' ').trim().toLowerCase()),i={};for(const c in COLS)i[c]=H.findIndex(COLS[c]);
+  if(i.d>=0&&i.e>=0&&i.w>=0&&i.r>=0)return{R:R.slice(k+1),H,i};if(!k&&H.length>seen.split(', ').length)seen=H.join(', ')}}
+ throw Error('Could not find the date, exercise, weight and reps columns. The file has: '+(seen||t.split('\n')[0]||'nothing in it').slice(0,300)+'. Screenshot this for Claude')}
+function when(v){v=String(v||'').trim();if(/^\d{10}(\d{3})?$/.test(v))return+v*(v.length==10?1e3:1);let m=v.match(/^(\d{4})-(\d\d?)-(\d\d?)(?:[T ,]+(\d\d?):(\d\d)(?::(\d\d))?)?/);if(m)return+new Date(+m[1],m[2]-1,+m[3],+m[4]||0,+m[5]||0,+m[6]||0);
+ m=v.match(/^(\d\d?)[\/.](\d\d?)[\/.](\d{4})(?:[ ,]+(\d\d?):(\d\d))?/);if(m)return+new Date(+m[3],m[2]-1,+m[1],+m[4]||0,+m[5]||0);return+new Date(v.replace(/\bat\b|,/g,' ').replace(/Sept\b/,'Sep'))||0}
+const readFile=async f=>{const b=new Uint8Array(await f.arrayBuffer());return new TextDecoder(b[0]==255&&b[1]==254?'utf-16le':b[0]==254&&b[1]==255?'utf-16be':b[1]===0?'utf-16le':'utf-8').decode(b)};
+function importStrong(t){const {R,H,i}=table(t);
  const map={};for(const [id,x] of Object.entries(plan().ex))for(const n of[x[0],...(x[4].alias||[])])map[n.toLowerCase()]=map[n.toLowerCase()]||id;
  const lb=/lb/.test(H[i.w]),W=new Map(),miss=new Set();let sets=0;
- for(const r of R.slice(1)){if(!r[i.e])continue;const T=+new Date(r[i.d].replace(' ','T'));if(!T)continue;const o=(r[i.o]||'').trim();if(/rest|note/i.test(o))continue;
+ for(const r of R){if(!r[i.e])continue;const T=when(r[i.d]);if(!T)continue;const o=(r[i.o]||'').trim();if(/rest|note/i.test(o))continue;
   const nm=r[i.e].trim(),id=map[nm.toLowerCase()];if(!id){miss.add(nm);}
   let w=parseFloat(String(r[i.w]).replace(',','.'))||0;if(lb||/lb/i.test(r[i.u]||''))w=Math.round(w*.45359*10)/10;const n=Math.round(parseFloat(r[i.r])||0);
   if(!W.has(T))W.set(T,{n:r[i.n]||'Workout',x:new Map()});if(!id||!n)continue;const X=W.get(T).x;if(!X.has(id))X.set(id,[]);X.get(id).push([w,n,parseFloat(r[i.q])||0,/^w/i.test(o)?'W':/^d/i.test(o)?'D':'N']);sets++}
@@ -295,7 +303,7 @@ let tt;function toast(m){let e=$('toast');if(!e){e=document.createElement('div')
 document.addEventListener('click',e=>{if(e.target.id=='sheet')return shut();const b=e.target.closest('[data-a]');if(b&&typeof act[b.dataset.a]=='function')act[b.dataset.a](b.dataset,b)});
 document.addEventListener('change',async e=>{if(e.target.dataset.cmp){cmp[+e.target.dataset.cmp]=e.target.value;const o=recs('photos').filter(x=>x.pose==pose);cmp[0]=cmp[0]||o[0].id;cmp[1]=cmp[1]||o[o.length-1].id;render();return}
  if(e.target.id=='phf'&&e.target.files[0]){try{await addPhoto(e.target.files[0])}catch(x){toast('Could not read that photo. Try a JPEG')}return}
- if(e.target.id!='csv'||!e.target.files[0])return;try{const r=importStrong(await e.target.files[0].text());render();$('csvm').textContent=`${r.w} workouts and ${r.sets} sets imported.${r.miss.length?` Not in this app, so left out: ${r.miss.slice(0,12).join(', ')}${r.miss.length>12?` and ${r.miss.length-12} more`:''}.`:''}`}catch(x){$('csvm').textContent=x.message}});
+ if(e.target.id!='csv'||!e.target.files[0])return;try{const r=importStrong(await readFile(e.target.files[0]));if(!r.sets)throw Error(`Read ${r.w} workouts but no sets I could use. Exercises found: ${r.miss.slice(0,8).join(', ')||'none'}. Screenshot this for Claude`);render();$('csvm').textContent=`${r.w} workouts and ${r.sets} sets imported.${r.miss.length?` Not in this app, so left out: ${r.miss.slice(0,12).join(', ')}${r.miss.length>12?` and ${r.miss.length-12} more`:''}.`:''}`}catch(x){$('csvm').textContent=x.message}});
 const typing=()=>/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName||'');
 ST.on(k=>{const s=$('sync');if(s)s.textContent=ST.state;if(k=='data'&&!typing()){render();if(A&&!$('wo').hidden){drawWo();drawPad()}}});
 render();if(A)openWo();
