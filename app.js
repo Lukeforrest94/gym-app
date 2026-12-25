@@ -134,7 +134,7 @@ photos(){const L=recs('photos'),P=L.filter(x=>x.pose==pose),a=P.find(x=>x.id==cm
  <div class="sec"><label for="phf">Add a ${pose.toLowerCase()} photo</label><input type="file" id="phf" accept="image/*"><p class="mut sm" style="margin-top:6px">Every 2 to 4 weeks, same light, same spot, before eating. ${window.claude?'Saved to your private app storage.':ST.gh()?.photos?'Backed up to your private repo.':'Kept on this phone only.'}</p></div>
  <div class="sec gal">${P.slice().reverse().map(x=>`<button data-a="phv" data-id="${x.id}"><img data-ph="${x.id}" alt="${esc(x.pose)}, ${nice(x.t)}"><span class="mut sm">${nice(x.t)}</span></button>`).join('')}</div>`}
 });
-const bk='<button data-a="back" class="btn line" style="width:auto;padding-left:0">Back</button>',CT=['Incline walk','Treadmill run','Bike','Rower','Cross trainer','Stair climber','Swim','Football or sport','Other'];
+const bk='<button data-a="back" class="btn line" style="width:auto;padding-left:0">Back</button>',CT=['Walk','Incline walk','Treadmill run','Bike','Rower','Cross trainer','Stair climber','Swim','Football or sport','Other'];
 const recs=c=>ST.all(c).map(([id,v])=>({id,...v})).sort((a,b)=>a.t-b.t),nm=v=>{const n=parseFloat(String(v).replace(/[<>\s]/g,'').replace(',','.'));return isNaN(n)?null:n};
 const rmb=(c,id)=>`<button class="btn bad" style="width:auto" data-a="rec" data-c="${c}" data-id="${id}">Remove</button>`;
 const bpCat=x=>x.s>=180||x.d>=120?['Very high','w']:x.s>=140||x.d>=90?['High','w']:x.s<90||x.d<60?['Low','w']:x.s>=120||x.d>=80?['Slightly raised','']:['Ideal','g'];
