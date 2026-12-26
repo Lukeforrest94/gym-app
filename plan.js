@@ -16,7 +16,8 @@ food.I={
  veg:[50,3,7,.8,'100g frozen mixed veg'],broc:[35,3,3,.5,'100g broccoli'],peas:[70,5,10,1,'100g peas'],oil:[40,0,0,4.5,'1 tsp oil'],
  mayo:[40,0,1,4,'15g light mayo'],mball:[65,4.5,1,5,'GF meatball'],phd:[237,21,22,11,'PhD Smart Bar'],nuts:[120,5.4,2,10,'20g peanuts'],
  cash:[117,3.6,5.4,9.3,'20g cashews'],pretz:[80,1.3,16,1.3,'20g GF pretzels'],rcake:[35,.7,7.5,.3,'rice cake'],pb:[93,3.8,2,7.5,'15g peanut butter'],
- salad:[20,1,3,.2,'side salad'],swp:[86,1.6,20,.1,'100g sweet potato'],prawn:[70,15.5,0,.8,'100g king prawns'],cod:[80,18,0,.7,'100g cod'],turkey:[110,24,0,1.5,'100g 2% turkey mince'],wrap:[105,3,18,2.5,'GF wrap'],cott:[72,9,3,2.5,'100g cottage cheese']
+ salad:[20,1,3,.2,'side salad'],swp:[86,1.6,20,.1,'100g sweet potato'],prawn:[70,15.5,0,.8,'100g king prawns'],cod:[80,18,0,.7,'100g cod'],turkey:[110,24,0,1.5,'100g 2% turkey mince'],wrap:[105,3,18,2.5,'GF wrap'],cott:[72,9,3,2.5,'100g cottage cheese'],
+ green:[35,2.1,4,.4,'100g green beans'],soya:[155,12,6.5,7.6,'100g soya beans']
 };
 food.M=[
  ['b1','Skyr bowl','',['b'],[['skyr',3],['banana',1],['berries',1],['honey',1],['flakes',1]]],
@@ -26,26 +27,26 @@ food.M=[
  ['b5','Scrambled eggs on toast','',['b'],[['egg',4],['bread',2],['beans',1]]],
  ['b6','Egg & bean breakfast wraps','',['b'],[['egg',3],['wrap',2],['beans',1]]],
  ['m1','Chicken, rice & veg','meat',['l','d','t'],[['chk',2],['rice',1],['veg',1.5],['oil',1]]],
- ['m2','Chicken thighs & air-fryer potatoes','meat',['l','d','t'],[['thigh',2],['pot',3],['oil',1],['broc',1]]],
+ ['m2','Chicken thighs & air-fryer potatoes','meat',['l','d','t'],[['thigh',2],['pot',3],['oil',1],['broc',1],['green',1]]],
  ['m3','Mince chilli with rice','meat',['d','t'],[['mince',2],['tom',2],['beans',1],['rice',1]]],
  ['m4','Bolognese with GF pasta','meat',['d','t'],[['mince',2],['passata',2],['pasta',1]]],
- ['m5','Rump steak, jacket & veg','meat',['d','t'],[['rump',2.25],['pot',3],['veg',1.5]]],
+ ['m5','Rump steak, jacket & veg','meat',['d','t'],[['rump',2.25],['pot',3],['veg',1.5],['green',1]]],
  ['m6','GF meatballs & pasta (1–2× a week)','meat',['d','t'],[['mball',6],['pasta',.8],['passata',1.5]]],
  ['m7','Chicken sandwich & salad','meat',['l','t'],[['chk',1.5],['bread',2],['mayo',1],['salad',1]]],
  ['m8','Turkey chilli & sweet potato','meat',['d','t'],[['turkey',2],['tom',2],['beans',1],['swp',2.5]]],
  ['m9','Turkey burrito wraps','meat',['l','d','t'],[['turkey',1.5],['wrap',2],['rice',.5],['tom',1],['salad',1]]],
  ['m10','Chicken wraps & salad','meat',['l','t'],[['chk',1.5],['wrap',2],['mayo',1],['salad',1]]],
  ['m11','Chicken & sweet potato wedges','meat',['l','d','t'],[['chk',2],['swp',3],['oil',1],['broc',1]]],
- ['f1','Salmon, rice & broccoli','fish',['l','d','t'],[['salmon',1],['rice',1],['broc',1]]],
+ ['f1','Salmon, rice & broccoli','fish',['l','d','t'],[['salmon',1],['rice',1],['broc',1],['green',1]]],
  ['f2','Basa, potatoes & veg','fish',['l','d','t'],[['basa',2.2],['pot',3],['oil',1],['veg',1.5]]],
  ['f3','Smoked white fish, jacket & beans','fish',['l','d','t'],[['haddock',2],['pot',3],['beans',1]]],
- ['f4','Tuna steak, rice & veg','fish',['d','t'],[['tunast',1.5],['rice',1],['veg',1],['oil',1]]],
+ ['f4','Tuna steak, rice & veg','fish',['d','t'],[['tunast',1.5],['rice',1],['veg',1],['soya',1],['oil',1]]],
  ['f5','Fish finger sandwich & beans','fish',['l','t'],[['ff',5],['bread',2],['beans',1]]],
  ['f6','GF fish fillets, chips & peas','fish',['d','t'],[['fillet',2],['pot',2],['oil',1],['peas',1]]],
  ['f7','Tuna jacket potato','fish',['l','t'],[['tunacan',1],['pot',3],['mayo',1],['salad',1]]],
  ['f8','Mackerel or sardines on toast','fish',['l','t'],[['mack',1],['bread',2],['salad',1]]],
  ['f9','Cod, sweet potato & peas','fish',['l','d','t'],[['cod',2.5],['swp',3],['peas',1],['oil',1]]],
- ['f10','Prawn stir-fry with rice','fish',['l','d','t'],[['prawn',2],['rice',1],['veg',1.5],['oil',1]]],
+ ['f10','Prawn stir-fry with rice','fish',['l','d','t'],[['prawn',2],['rice',1],['veg',1.5],['soya',1],['oil',1]]],
  ['f11','Prawn wraps','fish',['l','t'],[['prawn',1.5],['wrap',2],['mayo',1],['salad',1]]],
  ['f12','Cod tacos in GF wraps','fish',['l','d','t'],[['cod',2],['wrap',2],['tom',1],['mayo',1],['salad',1]]],
  ['s1','Protein shake with milk','',['s'],[['whey',1],['milk',3]]],
@@ -143,9 +144,39 @@ const std={bw:[70,75,80],
  tbar:[[31,49,72,99,129],[35,53,77,105,136],[38,58,82,111,143]],
  plohp:[[23,42,66,97,131],[26,46,71,103,138],[29,50,76,109,145]],
  incdb:[[18,25,34,45,56],[20,27,37,48,59],[22,29,39,50,62]]};
+// How to cook: [appliance, longest minutes (for the order), time shown, what to do]. Mostly Asda or brand pack times; "about" means a guide.
+// Luke's kitchen rules: raw frozen protein in the oven, breaded or processed and reheated chicken in the air fryer, rice and jackets in the microwave, chopped potato in the air fryer.
+const foil='200°C (180°C fan). Oil lightly, wrap in foil on a tray, middle of the oven.';
+food.H={
+ chk:[['Oven',45,'40–45 min','From frozen, 200°C (180°C fan). Single layer, loosely covered with foil. Take the foil off for the last 15 min.'],['Air fryer',10,'about 8–10 min','If it is already cooked and from the fridge: 180°C until steaming hot all the way through. Reheat once only, within 2 days of cooking.']],
+ thigh:[['Oven',40,'40 min','From frozen, 200°C (180°C fan). Loosely covered with foil. Take the foil off for the last 10 min.'],['Air fryer',10,'about 8–10 min','If it is already cooked and from the fridge: 180°C until steaming hot all the way through. Reheat once only, within 2 days of cooking.']],
+ basa:[['Oven',28,'24–28 min','From frozen, '+foil]],cod:[['Oven',26,'23–26 min','From frozen, '+foil]],salmon:[['Oven',28,'23–28 min','From frozen, '+foil]],
+ haddock:[['Oven',25,'23–25 min','From frozen, '+foil]],tunast:[['Oven',35,'32–35 min','From frozen, '+foil]],
+ rump:[['Oven',20,'about 18–20 min','From frozen: brown both sides in a hot pan first, then 200°C (180°C fan). Rest 5 min.']],
+ mince:[['Hob',7,'5–7 min','From frozen, start in a cold pan, medium heat. Break it up until no pink is left.']],
+ turkey:[['Hob',12,'about 10–12 min','From frozen, start in a cold pan, medium heat. Break it up until no pink is left and the juices run clear.']],
+ prawn:[['Hob',5,'about 4–5 min','Defrost in the fridge first. High heat until pink and hot all the way through.']],
+ ff:[['Air fryer',8,'8 min','From frozen, 200°C. No more than 8 at once, shake halfway.']],
+ fillet:[['Air fryer',16,'16 min','From frozen, 180°C. No more than 2 at once, turn halfway.']],
+ mball:[['Air fryer',8,'8 min','From the fridge, 200°C in a single layer. If yours are frozen, use the pack time.']],
+ hash:[['Air fryer',15,'about 12–15 min','From frozen, 200°C. Turn halfway, until golden and hot in the middle.']],
+ pot:[['Air fryer',25,'about 20–25 min','Chopped into 2–3cm pieces with the oil, 200°C. Shake halfway.']],
+ jacket:[['Microwave',9,'about 8 min at 800W','Prick all over. 4 min, turn, 4 min more, stand for 1 min. Add 2–3 min for each extra potato. Soft right through to the middle.']],
+ swp:[['Air fryer',20,'about 18–20 min','Wedges or chunks with the oil, 200°C. Shake halfway.']],
+ rice:[['Microwave',2,'2 min at 700W, 90 sec at 900W','Squeeze the pouch, tear the corner, heat. Check your pouch, as basmati takes longer. Eat it straight away and don\u2019t reheat it.']],
+ pasta:[['Hob',12,'about 10–12 min','Plenty of boiling water. Check the pack, as gluten-free pasta goes soft quickly.']],
+ veg:[['Microwave',5,'about 4–5 min','From frozen, covered, with 1 tbsp water. Stir halfway, until piping hot.']],broc:[['Microwave',5,'about 4–5 min','From frozen, covered, with 1 tbsp water. Stir halfway, until piping hot.']],
+ peas:[['Microwave',4,'about 3–4 min','From frozen, covered, with 1 tbsp water. Stir halfway, until piping hot.']],
+ green:[['Microwave',5,'4½ min at 700W, 3½ min at 900W','From frozen, covered, with 1 tbsp water. Stir halfway, stand for 1 min.']],
+ soya:[['Microwave',5,'5 min at 800W','From frozen, covered, with 2 tbsp water. Stir halfway. Or boil for 2 min. Never eat them raw.']],
+ beans:[['Microwave',2,'about 2 min','Covered, stir halfway, until piping hot.']],tom:[['Hob',10,'about 10 min','Simmer gently.']],passata:[['Hob',10,'about 10 min','Simmer gently.']],
+ egg:[['Microwave',3,'about 2–3 min','Scrambled: beat, then stir every 30 sec until set.']],bread:[['Toaster',2,'about 2 min','Use a clean or gluten-free toaster.']],
+ wrap:[['Microwave',1,'about 15–20 sec','Just to soften.']],oats:[['Microwave',3,'about 3 min','With the milk in a big bowl. Stir halfway, stand for 1 min.']]};
+food.J=['m5','f3','f7']; // jacket potato meals
+food.N={m3:'Brown the mince, add the tomatoes and beans, then simmer for about 15 minutes.',m4:'Brown the mince, add the passata, then simmer for about 15 minutes while the pasta cooks.',m6:'Warm the passata in a pan while the meatballs cook, then stir them through.',m8:'Brown the turkey, add the tomatoes and beans, then simmer for about 15 minutes.',m9:'Brown the turkey, add the tomatoes and simmer for 5–10 minutes, then fill the wraps.',f10:'Cook the prawns last, then stir the hot veg, soya beans and rice through the pan.'};
 // What can be swapped or added, by kind of meal. Swaps stay inside one group, so milk never becomes rice.
 food.G={
- main:{Carbs:['rice','pot','swp','pasta','bread','wrap'],Protein:['chk','thigh','turkey','mince','rump','mball','salmon','cod','basa','haddock','prawn','tunast','tunacan','mack','sard','ff','fillet','egg','cott'],'Veg and beans':['veg','broc','peas','salad','beans'],Sauce:['tom','passata'],Extras:['oil','mayo']},
+ main:{Carbs:['rice','pot','swp','pasta','bread','wrap'],Protein:['chk','thigh','turkey','mince','rump','mball','salmon','cod','basa','haddock','prawn','tunast','tunacan','mack','sard','ff','fillet','egg','cott'],'Veg and beans':['veg','broc','peas','green','soya','salad','beans'],Sauce:['tom','passata'],Extras:['oil','mayo']},
  cooked:{'Eggs and protein':['egg','cott','haddock','salmon'],'Bread and potatoes':['bread','wrap','hash','pot'],'Beans and veg':['beans','tom','veg','salad'],Extras:['oil','mayo']},
  sweet:{Cereal:['flakes','oats'],'Milk and yoghurt':['milk','skyr'],Fruit:['banana','berries'],Toppings:['honey','pb','nuts','cash'],'Protein powder':['whey']},
  snack:{'Milk and yoghurt':['milk','skyr','cott'],Fruit:['banana','berries'],'Nuts and crunch':['nuts','cash','pretz','rcake'],Toppings:['honey','pb'],Protein:['whey','phd','egg']}};
