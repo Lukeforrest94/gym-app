@@ -13,6 +13,7 @@ const setCfg=o=>ST.put('config/settings',{...ST.get('config/settings'),...o});
 const X=id=>plan().ex[id]||[id,'Other','mc','u',{}],conf=id=>E.conf(X(id),ST.get('exset/'+id));
 const targets=()=>ST.get('config/targets')||plan().food.targets;
 let C={};const memo=(k,f)=>k in C?C[k]:C[k]=f();
+const oldWos=()=>memo('ow',()=>ST.all('hist').flatMap(([,m])=>m.w.map(([t,n,xs])=>({id:'old'+t,old:1,start:t,name:n,ex:xs.map(([x,sets])=>({id:x,sets:sets.map(([w,r,q,k])=>({w,r,rpe:q||null,t:k||'N'}))}))}))));
 const workouts=()=>memo('w',()=>ST.all('workouts').map(([id,v])=>({id,...v})).sort((a,b)=>a.start-b.start));
 // Every past set of an exercise, from this app and from the Strong import, oldest first
 const hist=id=>memo('h'+id,()=>{const o=[];
@@ -51,7 +52,7 @@ const plateTxt=w=>{const p=E.plates(w,cfg().bar);return p?(p.length?'Each side: 
 const rxTxt=(x,deload)=>{const l=lift(x[0],x[1]);return`${setsN(x,deload,l.ph)}×${x[1]=='main'?l.ph:x[1]=='abs'?'10–15':12}`};
 const wTxt=(id,l)=>l.w==null?'Find weight':X(id)[2]=='bw'&&!l.w?'Bodyweight':kg(l.w)+' kg'+(X(id)[2]=='db'?' each':'');
 const ic={train:'<path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/>',hist:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',str:'<path d="M4 20V11M10 20V4M16 20v-6M21 20H3"/>',food:'<path d="M7 3v8M4 3v5a3 3 0 0 0 6 0V3M7 11v10M17 21v-7M17 14c-3 0-3-11 0-11s3 11 0 11"/>',me:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-9 15-9 16 0"/>'};
-let ME=null,tab='train',view=null,fday=dk(new Date());
+let hn=20,ME=null,tab='train',view=null,fday=dk(new Date());
 
 // ---------- screens ----------
 const V={
@@ -64,12 +65,12 @@ train(){const P=plan(),i=nextIdx(),c=cfg(),W=workouts(),since=W.filter(w=>!w.del
 session(id){const P=plan(),s=P.sessions.find(x=>x.id==id);return`<button data-a="back" class="btn line" style="width:auto;padding-left:0">Back</button><h1>${P.sessions.indexOf(s)+1} - ${esc(s.name)}</h1><p class="mut" style="margin-top:4px">Last done: ${lastOf(id)?ago(lastOf(id)):'never'}</p>
  <div class="list" style="margin-top:12px">${s.ex.map((x,k)=>{const l=lift(x[0],x[1]);return`<div><button class="grow" data-a="lift" data-id="${x[0]}"><span class="b">${esc(X(x[0])[0])}</span><br><span class="mut sm">${rxTxt(x,false)}, ${wTxt(x[0],l)}${l.strikes?'. Missed once':''}${x[4]?'. Superset with next':''}</span></button><button class="btn alt" style="width:auto" data-a="pedit" data-id="${id}" data-i="${k}">Edit</button></div>`}).join('')}</div>
  <button class="btn line" data-a="padd" data-id="${id}">Add exercise</button><div style="height:60px"></div><div class="stick"><button class="btn" data-a="start" data-id="${id}">Start workout</button></div>`},
-hist(){const ws=workouts().slice().reverse(),wk=mon(new Date()),n=[...Array(8)].map((_,i)=>{const a=+add(wk,-7*(7-i)),b=+add(wk,-7*(6-i));let c=ws.filter(w=>w.start>=a&&w.start<b).length;for(const [,m] of ST.all('hist'))c+=m.w.filter(w=>w[0]>=a&&w[0]<b).length;return[a,c]});
+hist(){const ws=workouts(),L=[...ws,...oldWos()].sort((a,b)=>b.start-a.start),wk=mon(new Date()),n=[...Array(8)].map((_,i)=>{const a=+add(wk,-7*(7-i)),b=+add(wk,-7*(6-i));let c=ws.filter(w=>w.start>=a&&w.start<b).length;for(const [,m] of ST.all('hist'))c+=m.w.filter(w=>w[0]>=a&&w[0]<b).length;return[a,c]});
  return`<h1>History</h1><div class="sec"><h2>Workouts per week</h2><div style="display:grid;grid-template-columns:repeat(8,1fr);gap:6px;align-items:end;height:120px">${n.map(([a,c])=>`<div style="text-align:center;font-size:13px" class="mut"><span class="b" style="color:var(--ink)">${c||''}</span><div style="height:${c*13}px;background:var(--accbg);border-radius:4px 4px 0 0"></div><span>${new Date(a).getDate()}/${new Date(a).getMonth()+1}</span></div>`).join('')}</div></div>
- <div class="sec list">${ws.length?ws.slice(0,60).map(w=>`<button data-a="wo" data-id="${w.id}"><span class="grow"><span class="b">${esc(w.name)}</span>${w.deload?' <span class="tag">Deload</span>':''}<br><span class="mut sm">${nice(w.start)}, ${Math.round((w.end-w.start)/6e4)} min, ${w.ex.reduce((a,x)=>a+work(x.sets).length,0)} sets</span></span></button>`).join(''):'<p class="mut">Finished workouts show here. To bring in your old ones, go to Me and import your Strong file.</p>'}</div>`},
-wo(id){const w=workouts().find(x=>x.id==id);if(!w)return V.hist();return`<button data-a="back" class="btn line" style="width:auto;padding-left:0">Back</button><h1>${esc(w.name)}</h1><p class="mut">${nice(w.start)}, ${Math.round((w.end-w.start)/6e4)} min</p>
+ ${L.length?L.slice(0,hn).map((w,i)=>{const mo=x=>new Date(x.start).toLocaleDateString('en-GB',{month:'long',year:'numeric'}),k=w.ex.reduce((a,x)=>a+work(x.sets).length,0),nx=L[i+1];return`${!i||mo(L[i-1])!=mo(w)?`<div class="sec"><h2>${mo(w)}</h2><div class="list">`:''}<button data-a="wo" data-id="${w.id}"><span class="grow"><span class="b">${esc(w.name)}</span>${w.deload?' <span class="tag">Deload</span>':''}<br><span class="mut sm">${nice(w.start)}${w.end?`, ${Math.round((w.end-w.start)/6e4)} min`:''}, ${k} set${k==1?'':'s'}</span><br><span class="mut sm">${esc(w.ex.slice(0,3).map(x=>X(x.id)[0]).join(', '))}${w.ex.length>3?` and ${w.ex.length-3} more`:''}</span></span></button>${i==Math.min(hn,L.length)-1||mo(nx)!=mo(w)?'</div></div>':''}`}).join('')+(L.length>hn?`<button class="btn alt" style="margin-top:12px" data-a="hmore">Show older (${L.length-hn} more)</button>`:''):'<p class="mut" style="margin-top:20px">Finished workouts show here. To bring in your old ones, go to Me and import your Strong file.</p>'}`},
+wo(id){const w=workouts().find(x=>x.id==id)||oldWos().find(x=>x.id==id);if(!w)return V.hist();return`<button data-a="back" class="btn line" style="width:auto;padding-left:0">Back</button><h1>${esc(w.name)}</h1><p class="mut">${nice(w.start)}${w.end?`, ${Math.round((w.end-w.start)/6e4)} min`:', imported from Strong'}</p>${w.ex.length?'':'<p style="margin-top:14px">No sets came across for this one.</p>'}
  ${w.ex.map(x=>`<div class="sec"><h2>${esc(X(x.id)[0])}</h2>${x.note?`<p class="mut sm">${esc(x.note)}</p>`:''}${x.sets.map(s=>`<p class="num">${s.t=='W'?'Warm-up ':s.t=='D'?'Drop ':''}${kg(s.w)} kg × ${s.r}${s.rpe?' at RPE '+s.rpe:''}</p>`).join('')}</div>`).join('')}
- <div class="sec"><button class="btn alt" data-a="woedit" data-id="${id}">Edit this workout</button><button class="btn bad" data-a="wodel" data-id="${id}">Delete workout</button></div>`},
+ ${w.old?'':`<div class="sec"><button class="btn alt" data-a="woedit" data-id="${id}">Edit this workout</button><button class="btn bad" data-a="wodel" data-id="${id}">Delete workout</button></div>`}`},
 str(){const P=plan(),B=bw(),ids=[...new Set(P.sessions.flatMap(s=>s.ex.filter(x=>x[1]=='main').map(x=>x[0])))],row=id=>{const s=strength(id),l=lift(id,'main');
   return`<button data-a="lift" data-id="${id}" style="display:block;padding:14px 0"><span class="row sp"><span class="b">${esc(X(id)[0])}</span>${s&&s.L?`<span class="tag ${s.L.n>=3?'g':''}">${s.L.name}</span>`:''}</span>
   ${s?`<span class="row" style="align-items:baseline;margin:2px 0 6px"><span style="font-size:28px;font-weight:700;flex:none" class="num">${s.m.x.toFixed(2)}×</span><span class="mut sm">bodyweight. Est. 1RM ${fmt(s.b.v)} kg${s.db?' each hand, both counted':''}</span></span>
@@ -304,6 +305,7 @@ const act={
  tsave:()=>{const o={};for(const k of'kpcf'){const v=val('t'+k);if(!(v>0))return toast('Fill in all four targets');o[k]=v}ST.put('config/targets',o);render();toast('Targets saved')},
  bsave:()=>{const w=val('bw'),b=val('bf'),k='body/'+dk(new Date());if(!(w>30&&w<250)&&!(b>2&&b<60))return toast('Enter a weight in kg');const o={...ST.get(k)};if(w>30)o.w=w;if(b>2){o.bf=b;o.src=$('bs').value}ST.put(k,o);render()},
  fd:d=>{fday=d.d;shut();render()},
+ hmore:()=>{hn+=40;render()},
  fweek:()=>{ST.local('fweek',!ST.local('fweek'));render()},
  fold:d=>{const o=ST.local('fshut')||[];ST.local('fshut',o.includes(d.s)?o.filter(x=>x!=d.s):[...o,d.s]);render()},
  fcal:d=>{const a=d.m?fd(d.m):fd(fday);a.setDate(1);const m0=dk(a),td=dk(new Date()),pad=(a.getDay()+6)%7,n=new Date(a.getFullYear(),a.getMonth()+1,0).getDate(),mv=q=>dk(new Date(a.getFullYear(),a.getMonth()+q,1)),ar=(q,l,p)=>`<button data-a="fcal" data-m="${mv(q)}" aria-label="${l}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${p}"/></svg></button>`;
