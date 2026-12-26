@@ -152,7 +152,7 @@ food.H={
  thigh:[['Oven',40,'40 min','From frozen, 200°C (180°C fan). Loosely covered with foil. Take the foil off for the last 10 min.'],['Air fryer',10,'about 8–10 min','If it is already cooked and from the fridge: 180°C until steaming hot all the way through. Reheat once only, within 2 days of cooking.']],
  basa:[['Oven',28,'24–28 min','From frozen, '+foil]],cod:[['Oven',26,'23–26 min','From frozen, '+foil]],salmon:[['Oven',28,'23–28 min','From frozen, '+foil]],
  haddock:[['Oven',25,'23–25 min','From frozen, '+foil]],tunast:[['Oven',35,'32–35 min','From frozen, '+foil]],
- rump:[['Oven',20,'about 18–20 min','From frozen: brown both sides in a hot pan first, then 200°C (180°C fan). Rest 5 min.']],
+ rump:[['Frying pan',8,'about 2–4 min each side','Defrost in the fridge first and pat dry. Hot pan, a little oil. For a 2cm steak: about 2 min a side for rare, 3 for medium, 4 or more for well done. Brown the edges too, then rest 5 min.']],
  mince:[['Hob',7,'5–7 min','From frozen, start in a cold pan, medium heat. Break it up until no pink is left.']],
  turkey:[['Hob',12,'about 10–12 min','From frozen, start in a cold pan, medium heat. Break it up until no pink is left and the juices run clear.']],
  prawn:[['Hob',5,'about 4–5 min','Defrost in the fridge first. High heat until pink and hot all the way through.']],
