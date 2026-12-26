@@ -130,6 +130,41 @@ const sessions=[
  {id:'d9',name:'Pull 2',ex:[['csrow','main'],['salatpd','acc',4],['kneelpd','acc',4],['reardelt','acc',4],['shrug','acc',4],['cabcurl','acc',4]]},
  {id:'d10',name:'Legs B',ex:legs}
 ];
+// Routines to choose from. All follow the same rules, and a lift keeps its weight across them (per exercise and kind).
+// ULPPL edits are saved in plan/current.sessions, edits to the others in plan/current.custom[id].
+const T=(id,name,ex,sub)=>({id,name,ex:ex.map(x=>x.slice()),...(sub?{sub}:{})}),m=x=>[x,'main'],a=(x,n=3,note)=>note?[x,'acc',n,note]:[x,'acc',n],ab=x=>[x,'abs',3];
+const progs={
+ ulppl:{name:'ULPPL',days:'5 days a week',about:'Upper, lower, push, pull, legs. Everything trained twice over a two-week rotation.',sessions},
+ fb2:{name:'Full body x2',days:'2 days a week',about:'The whole body in two sessions. Best when you can only get in once or twice.',sessions:[
+  T('fb2a','Full Body A',[m('legpress'),m('chestpress'),m('cabrow'),a('legcurl'),a('latcb'),a('cabcurl'),ab('crunchmc')]),
+  T('fb2b','Full Body B',[m('bbrdl'),m('plohp'),m('latpd'),a('legext'),a('chestfly'),a('triext'),ab('legraise')])]},
+ fb3:{name:'Full body x3',days:'3 days a week',about:'Squat, hinge and leg press days, each with a push and a pull. Leave a rest day between them.',sessions:[
+  T('fb3a','Full Body A',[m('squat'),m('chestpress'),m('latpd'),a('latcb'),a('cabcurl'),ab('crunchmc')]),
+  T('fb3b','Full Body B',[m('bbrdl'),m('plohp'),m('csrow'),a('legext'),a('triext'),ab('legraise')]),
+  T('fb3c','Full Body C',[m('legpress'),m('incdb'),m('cabrow'),a('legcurl'),a('reardelt'),a('preacher'),a('latmc')])]},
+ ul:{name:'Upper / Lower',days:'4 days a week',about:'Two upper and two lower days. Everything twice a week with three rest days.',sessions:[
+  T('ul1','Upper 1',[m('dbbench'),m('latpd'),a('sarow'),a('latmc'),a('preacher'),a('triext')],'Chest and back'),
+  T('ul2','Lower 1',[m('squat'),a('dbrdl',4),a('legext'),a('adductor'),ab('crunchmc')],'Squat focus'),
+  T('ul3','Upper 2',[m('plohp'),m('csrow'),a('incdb'),a('reardelt'),a('latcb'),a('inccurl'),a('skull')],'Shoulders and back'),
+  T('ul4','Lower 2',[m('bbrdl'),m('legpress'),a('legcurl'),a('adductor'),ab('legraise')],'Hinge focus')]},
+ ppl:{name:'Push / Pull / Legs',days:'3 to 6 days a week',about:'Six sessions. Run them all in a week, or three a week over a fortnight.',sessions:[
+  T('ppl1','Push A',[m('chestpress'),m('seatedohp'),a('chestfly'),a('latcb',4),a('triext')],'Chest focus'),
+  T('ppl2','Pull A',[m('latpd'),m('cabrow'),a('kneelpd'),a('reardelt'),a('cabcurl',4)],'Lat focus'),
+  T('ppl3','Legs A',[m('squat'),a('dbrdl',4),a('legext'),a('adductor'),ab('crunchmc')],'Squat focus'),
+  T('ppl4','Push B',[m('plohp'),m('incdb'),a('pecdeck'),a('latcb',4),a('skull')],'Shoulder focus'),
+  T('ppl5','Pull B',[m('csrow'),m('tbar'),a('salatpd'),a('shrug'),a('preacher',4)],'Upper back focus'),
+  T('ppl6','Legs B',[m('bbrdl'),m('legpress'),a('legcurl'),a('adductor'),ab('legraise')],'Hinge focus')]},
+ split:{name:'Body part split',days:'5 days a week',about:'Your old Strong split: one or two muscles a day, with an arms and weak points day at the end.',sessions:[
+  T('bp1','Back & Biceps',[m('tbar'),m('latpd'),a('csrow',4),a('kneelpd'),a('hammer',4),a('cabcurl')]),
+  T('bp2','Chest & Triceps',[m('chestpress'),m('incdb'),a('chestfly',4),a('crossover'),a('triext',4),a('skull')]),
+  T('bp3','Legs & Abs',[m('squat'),m('bbrdl'),a('legext',4),a('legcurl',4),a('adductor'),ab('crunchmc')]),
+  T('bp4','Shoulders & Traps',[m('plohp'),a('latcb',4),a('dblat'),a('reardelt',4),a('shrug',4)]),
+  T('bp5','Arms & Weak Points',[a('incmc',4),a('latmc'),a('salatpd'),a('preacher',4),a('triext',4),a('cabcurl'),ab('legraise')])]},
+ arnold:{name:'Arnold split',days:'3 or 6 days a week',about:'Chest with back, shoulders with arms, then legs. Pairs opposite muscles, so it suits supersets.',sessions:[
+  T('ar1','Chest & Back',[m('chestpress'),m('cabrow'),m('incdb'),a('latpd'),a('chestfly'),a('kneelpd')]),
+  T('ar2','Shoulders & Arms',[m('plohp'),a('latcb',4),a('reardelt'),a('preacher'),a('triext'),a('hammer'),a('skull')]),
+  T('ar3','Legs & Abs',[m('squat'),m('bbrdl'),a('legext'),a('legcurl'),a('adductor'),ab('crunchmc')])]}
+};
 // Male 1RM standards by bodyweight, kg (strengthlevel.com, read 25 Dec 2026). Dumbbells per hand.
 const std={bw:[70,75,80],
  squat:[[62,86,116,149,185],[69,94,124,159,196],[75,101,132,168,206]],
@@ -185,7 +220,7 @@ food.G={
 // Usual portion when something is swapped in or added (1 if not listed), and things counted in whole ones
 food.D={pot:3,swp:3,bread:2,wrap:2,hash:3,chk:2,thigh:2,turkey:2,mince:2,rump:2,mball:6,cod:2,basa:2,haddock:2,prawn:2,tunast:1.5,ff:5,fillet:2,egg:3,cott:2,veg:1.5,tom:2,passata:2,milk:3,skyr:3,flakes:2,rcake:2};
 food.W=['bread','wrap','hash','mball','ff','fillet','egg','rcake'];
-globalThis.PLAN={v:1,ex,sessions,std,food:{...food,
+globalThis.PLAN={v:1,ex,sessions,progs,std,food:{...food,
  slots:[['b','Breakfast'],['l','Lunch'],['d','Dinner'],['t','Tea'],['s','Snacks']],
  targets:{k:2850,p:160,c:385,f:75}}};
 })();

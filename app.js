@@ -7,7 +7,8 @@ const kg=w=>w==null||w===''?'':String(Math.round(w*100)/100),fmt=n=>Math.round(n
 const WARM1=[[40,10],[60,6],[80,4],[90,2]],WARM2=[[60,6],[80,3]];
 
 // ---------- data ----------
-const plan=()=>{const p=ST.get('plan/current');return p&&p.v>=PLAN.v?{...PLAN,...p,ex:{...PLAN.ex,...p.ex},std:PLAN.std}:PLAN};
+const progId=()=>{const g=ST.get('config/settings')?.prog;return PLAN.progs[g]?g:'ulppl'};
+const plan=()=>{const p=ST.get('plan/current');const P=p&&p.v>=PLAN.v?{...PLAN,...p,ex:{...PLAN.ex,...p.ex},std:PLAN.std,progs:PLAN.progs}:PLAN,g=progId();return g=='ulppl'?P:{...P,sessions:P.custom?.[g]||PLAN.progs[g].sessions}};
 const cfg=()=>({mode:'bulk',deload:false,bar:20,sound:true,warm1:WARM1,warm2:WARM2,...ST.get('config/settings')});
 const setCfg=o=>ST.put('config/settings',{...ST.get('config/settings'),...o});
 const X=id=>plan().ex[id]||[id,'Other','mc','u',{}],conf=id=>E.conf(X(id),ST.get('exset/'+id));
@@ -59,7 +60,7 @@ const V={
 train(){const P=plan(),i=nextIdx(),c=cfg(),W=workouts(),since=W.filter(w=>!w.deload&&w.start>(W.filter(w=>w.deload).pop()?.start||0)).length;
  return`<div class="row sp"><h1>Workout</h1><button class="btn line" style="width:auto;padding-right:0" data-a="go" data-v="cardio">Log cardio</button></div>
  ${c.deload?'<div class="tip">Deload is on: half the sets, 90% weight.<br><button data-a="deload">Turn it off</button></div>':since>=30?`<div class="tip">${since} sessions since a deload. Take a light week: half the sets at 90%.<br><button data-a="deload">Turn deload on</button></div>`:''}
- <h2 style="margin:14px 0 10px">ULPPL (${P.sessions.length})</h2>
+ <button class="row sp" data-a="progs" style="width:100%;min-height:52px;margin:8px 0 4px"><span><span style="font-size:20px;font-weight:700">${esc(PLAN.progs[progId()].name)}</span><br><span class="mut sm">${esc(PLAN.progs[progId()].days)}</span></span><span class="b" style="color:var(--acc);flex:none">Change</span></button>
  <div class="cards">${P.sessions.map((s,k)=>{const t=lastOf(s.id);return`<button class="card" data-a="session" data-id="${s.id}"><span class="ct">${k+1} - ${esc(s.name)}</span>${s.sub?`<span class="sm b">${esc(s.sub)}</span>`:''}<span class="cx">${esc(s.ex.map(x=>`${setsN(x,c.deload,lift(x[0],x[1]).ph)} × ${X(x[0])[0]}`).join(', '))}</span><span class="cd"><span class="mut sm">${t?ago(t):'Not done yet'}</span>${k==i?'<span class="tag">Next</span>':''}</span></button>`}).join('')}</div>
  <p class="mut sm" style="margin-top:14px">Do them in any order. Weights follow each lift, so skipping around doesn't break your progress. Next marks the one you've left longest.</p>`},
 session(id){const P=plan(),s=P.sessions.find(x=>x.id==id);return`<button data-a="back" class="btn line" style="width:auto;padding-left:0">Back</button><h1>${P.sessions.indexOf(s)+1} - ${esc(s.name)}</h1><p class="mut" style="margin-top:4px">Last done: ${lastOf(id)?ago(lastOf(id)):'never'}</p>
@@ -230,7 +231,7 @@ function drawMe(){const q=macro([,,,,ME.g]),y=$('sheet').firstChild?.scrollTop||
 function drawPick(j){const I=plan().food.I,has=ME.g.map(x=>x[0]),cur=j==null?null:has[j],L=Object.entries(grp()).filter(([,l])=>cur==null||l.includes(cur)),D=plan().food.D||PLAN.food.D;
  sheet(`<h2>${cur?'Swap '+esc(ilab(...ME.g[j])):'Add to '+esc(ME.base[1])}</h2>${L.map(([n,l])=>{const o=l.filter(i=>I[i]&&!has.includes(i));return o.length?`<h3 class="mut sm" style="margin-top:12px">${n}</h3><div class="list">${o.map(i=>`<button data-a="mepick" data-x="${i}" data-i="${j??''}"><span class="grow b">${esc(ilab(i,D[i]||1))}</span></button>`).join('')}</div>`:''}).join('')}<button class="btn line" data-a="meback">Back</button>`)}
 function pick(title,act,data,near){const m=near&&X(near)[1],L=Object.entries(plan().ex).sort((a,b)=>(b[1][1]==m)-(a[1][1]==m)||a[1][0].localeCompare(b[1][0]));sheet(`<h2>${title}</h2><div class="list">${L.map(([id,x])=>`<button data-a="${act}" data-x="${id}" ${data}><span class="grow b">${esc(x[0])}</span><span class="mut sm">${esc(x[1])}</span></button>`).join('')}</div>`)}
-const savePlan=s=>{const p=ST.get('plan/current')||{};ST.put('plan/current',{...p,v:Math.max(p.v||0,PLAN.v),sessions:s})};
+const savePlan=s=>{const p=ST.get('plan/current')||{};const g=progId();ST.put('plan/current',{...p,v:Math.max(p.v||0,PLAN.v),...(g=='ulppl'?{sessions:s}:{custom:{...p.custom,[g]:s}})})};
 const clone=o=>JSON.parse(JSON.stringify(o)),val=i=>parseFloat(String($(i).value).replace(',','.'));
 
 // ---------- Strong import ----------
@@ -300,6 +301,8 @@ const act={
  ped:d=>{const s=clone(plan().sessions),L=s.find(q=>q.id==d.id).ex,i=+d.i;if(d.o=='x'){if(i)L[i-1][4]=0;L.splice(i,1)}else if(d.o=='s'){L[i][2]=L[i][2]||0;L[i][3]=L[i][3]||'';L[i][4]=L[i][4]?0:1}else if(d.o=='u'){if(i){L[i][4]=L[i-1][4]=0;if(i>1)L[i-2][4]=0}if(i)[L[i-1],L[i]]=[L[i],L[i-1]]}else L[i][2]=Math.max(1,L[i][2]+(d.o=='+'?1:-1));if(!L.length)return;savePlan(s);shut();render()},
  pswap:d=>pick('Swap exercise','pswap2',`data-id="${d.id}" data-i="${d.i}"`,plan().sessions.find(s=>s.id==d.id).ex[+d.i][0]),pswap2:d=>{const s=clone(plan().sessions),L=s.find(q=>q.id==d.id).ex;L[+d.i]=[d.x,L[+d.i][1],L[+d.i][2],'',L[+d.i][4]||0];savePlan(s);shut();render()},
  padd:d=>pick('Add exercise','padd2',`data-id="${d.id}"`),padd2:d=>{const s=clone(plan().sessions);s.find(q=>q.id==d.id).ex.push([d.x,X(d.x)[1]=='Abs'?'abs':'acc',3]);savePlan(s);shut();render()},
+ progs:()=>sheet(`<h2>Choose a routine</h2><p class="mut sm">Each lift keeps its weight when you switch, and your old routine stays here to go back to.</p><div class="list" style="margin-top:8px">${Object.entries(PLAN.progs).map(([k,p])=>`<button data-a="progset" data-k="${k}"><span class="grow"><span class="b">${esc(p.name)}</span>${k==progId()?' <span class="tag">Using now</span>':''}<br><span class="sm">${esc(p.days)}, ${p.sessions.length} sessions</span><br><span class="mut sm">${esc(p.about)}</span></span></button>`).join('')}</div><button class="btn line" data-a="close">Close</button>`),
+ progset:d=>{setCfg({prog:d.k});shut();view=null;render(true);toast(PLAN.progs[d.k].name+' is on')},
  deload:()=>{setCfg({deload:!cfg().deload});render()},mode:d=>{setCfg({mode:d.m});render()},sound:()=>{setCfg({sound:!cfg().sound});render()},
  wsave:()=>{const p=i=>$(i).value.split(',').map(s=>s.trim().split(/[x×]/i).map(Number)).filter(a=>a.length==2&&a[0]>0&&a[0]<100&&a[1]>0);setCfg({warm1:p('w1'),warm2:p('w2')});render();toast('Warm-ups saved')},
  tsave:()=>{const o={};for(const k of'kpcf'){const v=val('t'+k);if(!(v>0))return toast('Fill in all four targets');o[k]=v}ST.put('config/targets',o);render();toast('Targets saved')},
