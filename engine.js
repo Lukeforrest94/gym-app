@@ -6,12 +6,12 @@ const near=(w,s)=>Math.max(0,Math.round(Math.round(w/s)*s*100)/100);
 // Same 1RM estimate Strong shows (Brzycki), reps capped at 12 where it stops being reliable
 const e1rm=(w,r)=>r>0?w*36/(37-Math.min(r,12)):0;
 const e5rm=(w,r)=>w*(1+Math.max(1,r)/30)/(1+5/30);
-function conf(x,over={}){ // jump sizes for one exercise
+function conf(x,over={},sc=v=>v){ // jump sizes for one exercise, in kg. sc turns a kg step into the nearest pound step when lifting in lb
  const [,,eq,reg,o]=x, lower=reg=='l';
  const c={eq,lower,assist:!!o.assist,phases:o.phases||[12,10,6],
-  jump:o.jump||(eq=='db'||eq=='bw'?2.5:lower?5:2.5),rd:o.rd||2.5};
- c.small=o.small||(eq=='bb'?(lower?2.5:1.25):c.jump);
- if(over.jump){c.jump=over.jump;c.rd=over.jump>=5?Math.min(c.rd,over.jump):over.jump;c.small=Math.min(c.small,over.jump)}
+  jump:sc(o.jump||(eq=='db'||eq=='bw'?2.5:lower?5:2.5)),rd:sc(o.rd||2.5)};
+ c.small=o.small?sc(o.small):eq=='bb'?sc(lower?2.5:1.25):c.jump;
+ if(over.jump){c.jump=over.jump;c.rd=over.jump>=4.5?Math.min(c.rd,over.jump):over.jump;c.small=Math.min(c.small,over.jump)}
  c.half=eq=='db'||eq=='bw'?c.jump:Math.max(c.small<c.jump?c.small:0,lower?c.jump/2:c.jump); // on a cut
  return c}
 const start=(c,phase,five)=>floorTo(five*PCT[phase],c.rd);
@@ -52,14 +52,14 @@ function next(st,en){
  const i=c.phases.indexOf(R), nx=c.phases[i+1];
  if(nx)return{st:{w:w0,ph:nx,strikes:0,...keep},res:'phase',msg:`Missed twice. Move to ${SETS[nx]}×${nx} at the same weight`};
  const five=e5rm(last.w,last.r), p0=c.phases[0], w=start(c,p0,five);
- return{st:{w,ph:p0,strikes:0,...keep},res:'reset',msg:`Cycle done. 5RM about ${near(five,.5)} kg, restart ${SETS[p0]}×${p0}`}}
+ return{st:{w,ph:p0,strikes:0,...keep},res:'reset',msg:`Cycle done. 5RM about ${E.show(near(five,.5))}, restart ${SETS[p0]}×${p0}`}}
 // Warm-ups: formula [[pct,reps],...] against the working weight
-function warmups(w,c,formula,bar=20){
+function warmups(w,c,formula,bar=20,step=2.5){
  const out=[]; if(!(w>0)||c.assist)return out;
- for(const [p,r] of formula){let x=near(w*p/100,2.5); if(c.eq=='bb')x=Math.max(bar,x);
-  if(x>0&&x<w&&(!out.length||x>out[out.length-1].w))out.push({w:x,r})}
+ for(const [p,r] of formula){let x=near(w*p/100,step); if(c.eq=='bb')x=Math.max(bar,x);
+  if(x>0&&x<w-.05&&(!out.length||x>out[out.length-1].w+.05))out.push({w:x,r})}
  return out}
-function plates(w,bar=20){let s=(w-bar)/2;const o=[];if(s<0)return null;for(const p of[25,20,15,10,5,2.5,1.25])while(s>=p-1e-6){o.push(p);s-=p}return s>1e-6?null:o}
+function plates(w,bar=20,set=[25,20,15,10,5,2.5,1.25]){let s=(w-bar)/2;const o=[];if(s<-.03)return null;for(const p of set)while(s>=p-.03){o.push(p);s-=p}return s>.05?null:o}
 const LV=['Beginner','Novice','Intermediate','Advanced','Elite'];
 function level(std,key,bw,one){ // interpolates between the published bodyweight rows
  const t=std[key]; if(!t||!bw||!one)return null; const b=std.bw,i=bw<b[1]?0:1,f=Math.max(-1,Math.min(4,(bw-b[i])/(b[i+1]-b[i])));
@@ -67,5 +67,5 @@ function level(std,key,bw,one){ // interpolates between the published bodyweight
  const lo=n<0?0:cut[n],hi=n<4?cut[n+1]:cut[4];
  return{n,name:n<0?'Below beginner':LV[n],next:n<4?LV[n+1]:null,at:hi,prog:n<4?(n+1+(one-lo)/(hi-lo))/5:1}}
 function mult(kg,bw){const x=kg/bw,d=Math.floor(x*2+1e-9)/2;return{x,done:d,next:d+.5,at:(d+.5)*bw}}
-globalThis.E={SETS,PCT,floorTo,near,e1rm,e5rm,conf,start,target,next,warmups,plates,level,mult,LV};
+globalThis.E={show:w=>w+' kg',SETS,PCT,floorTo,near,e1rm,e5rm,conf,start,target,next,warmups,plates,level,mult,LV};
 })();
