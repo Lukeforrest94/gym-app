@@ -134,7 +134,7 @@ const sessions=[
 // ULPPL edits are saved in plan/current.sessions, edits to the others in plan/current.custom[id].
 const T=(id,name,ex,sub)=>({id,name,ex:ex.map(x=>x.slice()),...(sub?{sub}:{})}),m=x=>[x,'main'],a=(x,n=3,note)=>note?[x,'acc',n,note]:[x,'acc',n],ab=x=>[x,'abs',3];
 const progs={
- ulppl:{name:'ULPPL',days:'5 days a week',about:'Upper, lower, push, pull, legs. Everything trained twice over a two-week rotation.',sessions},
+ ulppl:{name:'ULPPL',wk:2,days:'5 days a week',about:'Upper, lower, push, pull, legs. Everything trained twice over a two-week rotation.',sessions},
  fb2:{name:'Full body x2',days:'2 days a week',about:'The whole body in two sessions. Best when you can only get in once or twice.',sessions:[
   T('fb2a','Full Body A',[m('legpress'),m('chestpress'),m('cabrow'),a('legcurl'),a('latcb'),a('cabcurl'),ab('crunchmc')]),
   T('fb2b','Full Body B',[m('bbrdl'),m('plohp'),m('latpd'),a('legext'),a('chestfly'),a('triext'),ab('legraise')])]},
@@ -219,6 +219,16 @@ food.G={
  snack:{'Milk and yoghurt':['milk','skyr','cott'],Fruit:['banana','berries'],'Nuts and crunch':['nuts','cash','pretz','rcake'],Toppings:['honey','pb'],Protein:['whey','phd','egg']}};
 // Usual portion when something is swapped in or added (1 if not listed), and things counted in whole ones
 food.D={pot:3,swp:3,bread:2,wrap:2,hash:3,chk:2,thigh:2,turkey:2,mince:2,rump:2,mball:6,cod:2,basa:2,haddock:2,prawn:2,tunast:1.5,ff:5,fillet:2,egg:3,cott:2,veg:1.5,tom:2,passata:2,milk:3,skyr:3,flakes:2,rcake:2};
+// Shopping: ingredient -> [aisle, name, kind, amount per menu unit, word]. kind g | ml | n (count) | p (whole packs) | c (cupboard, no amount)
+food.A={v:'Fruit and veg',m:'Meat',d:'Dairy and eggs',g:'Free from and cereal',t:'Tins, rice and sauces',s:'Snacks',c:'Check the cupboard',f:'Frozen'};
+food.S={banana:['v','Bananas','n',1],berries:['v','Berries','g',80],pot:['v','Potatoes','g',100],swp:['v','Sweet potatoes','g',100],salad:['v','Salad','n',1,'portion'],
+ chk:['m','Chicken breast','g',100],thigh:['m','Chicken thigh fillets','g',100],turkey:['m','Turkey mince (2%)','g',100],mince:['m','Beef mince (5%)','g',100],rump:['m','Rump steak','g',100],mball:['m','Gluten-free meatballs','n',1],
+ skyr:['d','Arla Skyr natural','g',100],milk:['d','Semi-skimmed milk','ml',100],egg:['d','Large eggs','n',1],cott:['d','Cottage cheese','g',100],
+ bread:['g','Schär gluten-free bread','n',1,'slice'],wrap:['g','Gluten-free wraps','n',1],pasta:['g','Gluten-free pasta','g',100],flakes:['g','GF honey nut flakes','g',30],oats:['g','Quaker gluten-free oats','g',50],pretz:['g','Gluten-free pretzels','g',20],
+ beans:['t','Branston beans','p',.5,'tin'],tunacan:['t','Tuna','p',1,'tin'],mack:['t','Mackerel in tomato','p',1,'tin'],sard:['t','Sardines in tomato','p',1,'tin'],tom:['t','Chopped tomatoes (400g)','p',.25,'tin'],passata:['t','Passata (500g)','p',.2,'carton'],rice:['t','Ben\u2019s rice','p',1,'pouch'],
+ nuts:['s','Peanuts','g',20],cash:['s','Cashews','g',20],rcake:['s','Rice cakes','n',1],phd:['s','PhD Smart Bars','n',1],
+ honey:['c','Honey','c'],oil:['c','Oil','c'],mayo:['c','Light mayo','c'],pb:['c','Peanut butter','c'],whey:['c','MyProtein whey, vanilla','c'],
+ veg:['f','Mixed veg','g',100],broc:['f','Broccoli','g',100],peas:['f','Peas','g',100],green:['f','Green beans','g',100],soya:['f','Soya beans','g',100],hash:['f','Gluten-free hash browns','n',1],ff:['f','Gluten-free fish fingers','n',1],fillet:['f','Gluten-free breaded fish fillets','n',1],salmon:['f','Salmon fillets','n',1],basa:['f','Basa fillets','g',100],cod:['f','Cod fillets','g',100],haddock:['f','Smoked white fish fillets','g',100],tunast:['f','Tuna steaks','g',100],prawn:['f','Raw king prawns','g',100]};
 food.W=['bread','wrap','hash','mball','ff','fillet','egg','rcake'];
 globalThis.PLAN={v:1,ex,sessions,progs,std,food:{...food,
  slots:[['b','Breakfast'],['l','Lunch'],['d','Dinner'],['t','Tea'],['s','Snacks']],
