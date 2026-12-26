@@ -145,16 +145,18 @@ const std={bw:[70,75,80],
  plohp:[[23,42,66,97,131],[26,46,71,103,138],[29,50,76,109,145]],
  incdb:[[18,25,34,45,56],[20,27,37,48,59],[22,29,39,50,62]]};
 // How to cook: [appliance, longest minutes (for the order), time shown, what to do]. Mostly Asda or brand pack times; "about" means a guide.
-// Luke's kitchen rules: raw frozen protein in the oven, breaded or processed and reheated chicken in the air fryer, rice and jackets in the microwave, chopped potato in the air fryer.
+// Luke's kitchen rules: meat is always from the fridge, only fish is from the freezer. Chicken in the oven, then reheated in the air fryer; steak and mince in a pan; frozen fish in the oven; breaded food in the air fryer; rice and jackets in the microwave; chopped potato in the air fryer.
 const foil='200°C (180°C fan). Oil lightly, wrap in foil on a tray, middle of the oven.';
+const keep=' Saving some? Cool it, get it in the fridge within 2 hours and eat it within 48 hours.';
+const again=['Air fryer',10,'about 8–10 min','If it is already cooked and from the fridge: 180°C until steaming hot all the way through. Reheat once only.'];
 food.H={
- chk:[['Oven',45,'40–45 min','From frozen, 200°C (180°C fan). Single layer, loosely covered with foil. Take the foil off for the last 15 min.'],['Air fryer',10,'about 8–10 min','If it is already cooked and from the fridge: 180°C until steaming hot all the way through. Reheat once only, within 2 days of cooking.']],
- thigh:[['Oven',40,'40 min','From frozen, 200°C (180°C fan). Loosely covered with foil. Take the foil off for the last 10 min.'],['Air fryer',10,'about 8–10 min','If it is already cooked and from the fridge: 180°C until steaming hot all the way through. Reheat once only, within 2 days of cooking.']],
+ chk:[['Oven',43,'35–40 min','Raw from the fridge: brown it in a hot pan for 3 min first, then 200°C (180°C fan). Rest for 5 min.'+keep],again],
+ thigh:[['Oven',30,'25–30 min','Raw from the fridge: 200°C (180°C fan) on a tray, turn halfway. Rest for 5 min.'+keep],again],
  basa:[['Oven',28,'24–28 min','From frozen, '+foil]],cod:[['Oven',26,'23–26 min','From frozen, '+foil]],salmon:[['Oven',28,'23–28 min','From frozen, '+foil]],
  haddock:[['Oven',25,'23–25 min','From frozen, '+foil]],tunast:[['Oven',35,'32–35 min','From frozen, '+foil]],
- rump:[['Frying pan',8,'about 2–4 min each side','Defrost in the fridge first and pat dry. Hot pan, a little oil. For a 2cm steak: about 2 min a side for rare, 3 for medium, 4 or more for well done. Brown the edges too, then rest 5 min.']],
- mince:[['Hob',7,'5–7 min','From frozen, start in a cold pan, medium heat. Break it up until no pink is left.']],
- turkey:[['Hob',12,'about 10–12 min','From frozen, start in a cold pan, medium heat. Break it up until no pink is left and the juices run clear.']],
+ rump:[['Frying pan',8,'about 2–4 min each side','From the fridge, patted dry. Hot pan, a little oil. For a 2cm steak: about 2 min a side for rare, 3 for medium, 4 or more for well done. Brown the edges too, then rest 5 min.']],
+ mince:[['Hob',8,'about 6–8 min','From the fridge: hot pan, 1 tsp oil. Break it up until browned with no pink left.'+keep]],
+ turkey:[['Hob',10,'8–10 min','From the fridge: hot pan, a little oil, then medium heat. Stir often until browned with no pink left.'+keep]],
  prawn:[['Hob',5,'about 4–5 min','Defrost in the fridge first. High heat until pink and hot all the way through.']],
  ff:[['Air fryer',8,'8 min','From frozen, 200°C. No more than 8 at once, shake halfway.']],
  fillet:[['Air fryer',16,'16 min','From frozen, 180°C. No more than 2 at once, turn halfway.']],
