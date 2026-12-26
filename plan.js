@@ -143,6 +143,15 @@ const std={bw:[70,75,80],
  tbar:[[31,49,72,99,129],[35,53,77,105,136],[38,58,82,111,143]],
  plohp:[[23,42,66,97,131],[26,46,71,103,138],[29,50,76,109,145]],
  incdb:[[18,25,34,45,56],[20,27,37,48,59],[22,29,39,50,62]]};
+// What can be swapped or added, by kind of meal. Swaps stay inside one group, so milk never becomes rice.
+food.G={
+ main:{Carbs:['rice','pot','swp','pasta','bread','wrap'],Protein:['chk','thigh','turkey','mince','rump','mball','salmon','cod','basa','haddock','prawn','tunast','tunacan','mack','sard','ff','fillet','egg','cott'],'Veg and beans':['veg','broc','peas','salad','beans'],Sauce:['tom','passata'],Extras:['oil','mayo']},
+ cooked:{'Eggs and protein':['egg','cott','haddock','salmon'],'Bread and potatoes':['bread','wrap','hash','pot'],'Beans and veg':['beans','tom','veg','salad'],Extras:['oil','mayo']},
+ sweet:{Cereal:['flakes','oats'],'Milk and yoghurt':['milk','skyr'],Fruit:['banana','berries'],Toppings:['honey','pb','nuts','cash'],'Protein powder':['whey']},
+ snack:{'Milk and yoghurt':['milk','skyr','cott'],Fruit:['banana','berries'],'Nuts and crunch':['nuts','cash','pretz','rcake'],Toppings:['honey','pb'],Protein:['whey','phd','egg']}};
+// Usual portion when something is swapped in or added (1 if not listed), and things counted in whole ones
+food.D={pot:3,swp:3,bread:2,wrap:2,hash:3,chk:2,thigh:2,turkey:2,mince:2,rump:2,mball:6,cod:2,basa:2,haddock:2,prawn:2,tunast:1.5,ff:5,fillet:2,egg:3,cott:2,veg:1.5,tom:2,passata:2,milk:3,skyr:3,flakes:2,rcake:2};
+food.W=['bread','wrap','hash','mball','ff','fillet','egg','rcake'];
 globalThis.PLAN={v:1,ex,sessions,std,food:{...food,
  slots:[['b','Breakfast'],['l','Lunch'],['d','Dinner'],['t','Tea'],['s','Snacks']],
  targets:{k:2850,p:160,c:385,f:75}}};
