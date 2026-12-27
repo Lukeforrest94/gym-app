@@ -304,7 +304,16 @@ food.S={banana:['v','Bananas','n',1],berries:['v','Berries','g',80],pot:['v','Po
  honey:['c','Honey','c'],oil:['c','Oil','c'],mayo:['c','Light mayo','c'],pb:['c','Peanut butter','c'],whey:['c','MyProtein whey, vanilla','c'],
  veg:['f','Mixed veg','g',100],broc:['f','Broccoli','g',100],peas:['f','Peas','g',100],green:['f','Green beans','g',100],soya:['f','Soya beans','g',100],hash:['f','Gluten-free hash browns','n',1],ff:['f','Gluten-free fish fingers','n',1],fillet:['f','Gluten-free breaded fish fillets','n',1],salmon:['f','Salmon fillets','n',1],basa:['f','Basa fillets','g',100],cod:['f','Cod fillets','g',100],haddock:['f','Smoked white fish fillets','g',100],tunast:['f','Tuna steaks','g',100],prawn:['f','Raw king prawns','g',100]};
 food.W=['bread','wrap','hash','mball','ff','fillet','egg','rcake'];
-globalThis.PLAN={v:1,ex,sessions,progs,std,food:{...food,
+// Movement groups for recommended replacements: [close matches, then the group to fall back on]
+const moves={flat:['dbbench chestpress bbbench smithbench dip decdb decbb pushup bwdip','inc'],inc:['incdb incmc incbb','flat'],fly:['chestfly pecdeck crossover cabfly dbfly','flat'],
+ pull:['latpd latmcpd closelat pullup salatpd bwpullup chinup chinas kneelpd straightpd','row'],row:['cabrow csrow tbar sarow dbrow bbrow dbbrow pendlay invrow','pull'],dead:['deadlift trapdl rackpull sumo','hinge'],
+ curl:['cabcurl preacher inccurl dbcurl bbcurl mccurl mcpreacher ezpreacher conc','ham'],ham:['hammer hammercb revcurl','curl'],tri:['pushdown triext skull mctriext dbtriext bbskull','trip'],trip:['cgbench tridipas tridip','tri'],
+ lat:['latcb latmc dblat','upr'],upr:['uprowcb uprow','lat'],rear:['reardelt facepull cbrevfly dbrevfly',''],trap:['shrug dbshrug mcshrug smithshrug',''],ohp:['seatedohp plohp dbohp mcohp bbohp smithohp arnold',''],front:['frontraise','ohp'],
+ crunch:['crunchmc cabcrunch decsitup crunch situp','knee'],knee:['legraise kneeraise lylegraise','crunch'],core:['abwheel woodchop russian','crunch'],
+ squat:['legpress hack squat smithsquat frontsq goblet','lunge'],lunge:['bulgarian sllegpress lungedb stepup lungebb','squat'],quad:['legext','squat'],hinge:['bbrdl dbrdl sldl backext goodm pullthru','curlh'],curlh:['legcurl lyingcurl nordic','hinge'],
+ thrust:['hipthrust hipthrustmc glutekick','hinge'],calf:['calfst calfse calflp',''],fore:['wristcurl wristext','']};
+for(const k in moves)moves[k][0]=moves[k][0].split(' ');
+globalThis.PLAN={v:1,ex,moves,sessions,progs,std,food:{...food,
  slots:[['b','Breakfast'],['l','Lunch'],['d','Dinner'],['t','Tea'],['s','Snacks']],
  targets:{k:2850,p:160,c:385,f:75}}};
 })();
