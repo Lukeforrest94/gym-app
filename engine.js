@@ -67,5 +67,24 @@ function level(std,key,bw,one){ // interpolates between the published bodyweight
  const lo=n<0?0:cut[n],hi=n<4?cut[n+1]:cut[4];
  return{n,name:n<0?'Below beginner':LV[n],next:n<4?LV[n+1]:null,at:hi,prog:n<4?(n+1+(one-lo)/(hi-lo))/5:1}}
 function mult(kg,bw){const x=kg/bw,d=Math.floor(x*2+1e-9)/2;return{x,done:d,next:d+.5,at:(d+.5)*bw}}
-globalThis.E={show:w=>w+' kg',SETS,PCT,floorTo,near,e1rm,e5rm,conf,start,target,next,warmups,plates,level,mult,LV};
+// ---------- calories ----------
+// Mifflin-St Jeor times activity. sex: m, f or x (halfway). Returns null if the numbers don't make sense
+function macros({w,h,a,act,goal,sex='m'}){if(!(w>=40&&w<=250&&h>=130&&h<=220&&a>=18&&a<=90))return null;
+ const m2=(h/100)**2,rest=10*w+6.25*h-5*a+({m:5,f:-161}[sex]??-78),mt=Math.round(rest*act/50)*50,min=minK(rest,sex),low=goal=='cut'&&w/m2<20,d=low||goal=='maint'?0:goal=='bulk'?250:goal=='bulk2'?500:-Math.min(400,mt*.2);
+ const k=Math.round(Math.max(d<0?Math.min(mt,min):rest,mt+d)/50)*50,rw=Math.min(w,30*m2),R=x=>Math.round(x/5)*5;let p=R(rw*2.2),f=R(rw*1.04);const cb=()=>Math.max(0,R((k-p*4-f*9)/4));
+ while(cb()<100&&p-5>=rw*1.6)p-=5;while(cb()<100&&f-5>=rw*.7)f-=5;const c=cb();return{rest,mt,min,low,k,p,f,c,bmi:w/m2}}
+const minK=(rest,sex)=>Math.round(Math.max(rest,sex=='f'?1200:1500));
+// Weekly change aimed for, as a share of bodyweight: [slowest, fastest]
+const AIM={bulk:[.0028,.007],bulk2:[.0049,.009],maint:[-.0025,.0025],cut:[-.0085,-.003]};
+// Decides whether calories should move. pts: weigh-ins {t,w}; cur: {k,p,c,f}; from: when the current target began; n: changes so far; log: {d,avg} over the last 14 days
+function adjust({pts,goal,cur,r,from,n=0,log={d:0,avg:0},now}){const D=864e5,st=from+(n?0:7*D),L=pts.filter(x=>x.t>=Math.max(st,now-21*D)&&x.t<=now).sort((a,b)=>a.t-b.t);
+ if(!L.length||L.length<6||L[L.length-1].t-L[0].t<13*D||now-L[L.length-1].t>5*D)return{s:'wait',have:L.length,day:Math.max(0,Math.floor((now-from)/D)),need:n?14:21};
+ const mt=L.reduce((s,x)=>s+x.t,0)/L.length,mw=L.reduce((s,x)=>s+x.w,0)/L.length,rate=L.reduce((s,x)=>s+(x.t-mt)*(x.w-mw),0)/L.reduce((s,x)=>s+(x.t-mt)**2,0)*7*D,[lo,hi]=AIM[goal].map(x=>x*mw),o={rate,lo,hi};
+ if(rate>=lo&&rate<=hi)return{...o,s:'ok'};
+ const up=rate<lo,step=goal=='maint'?100:150;
+ if(log.d>=8&&(up?log.avg<cur.k*.9:log.avg>cur.k*1.1))return{...o,s:'hold',avg:log.avg};
+ const k=up?Math.min(cur.k+step,Math.round(r.mt*1.35/50)*50):Math.max(cur.k-step,r.min,Math.round(r.mt*.7/50)*50);if(up?k<cur.k+50:k>cur.k-50)return{...o,s:'limit',up};
+ let c=cur.c+(k-cur.k)/4,f=cur.f;if(c<50){f=Math.max(40,f-(50-c)*4/9);c=50}
+ return{...o,s:'change',up,fast:rate<-.012*mw,to:{k,p:cur.p,c:Math.round(c),f:Math.round(f)}}}
+globalThis.E={macros,adjust,AIM,show:w=>w+' kg',SETS,PCT,floorTo,near,e1rm,e5rm,conf,start,target,next,warmups,plates,level,mult,LV};
 })();

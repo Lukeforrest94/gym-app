@@ -228,7 +228,7 @@ const progs={
   T('ppl4','Push B',[m('plohp'),m('incdb'),a('pecdeck'),a('latcb',4),a('skull')],'Shoulder focus'),
   T('ppl5','Pull B',[m('csrow'),m('tbar'),a('salatpd'),a('shrug'),a('preacher',4)],'Upper back focus'),
   T('ppl6','Legs B',[m('bbrdl'),m('legpress'),a('legcurl'),a('adductor'),ab('legraise')],'Hinge focus')]},
- split:{name:'Body part split',days:'5 days a week',about:'Your old Strong split: one or two muscles a day, with an arms and weak points day at the end.',sessions:[
+ split:{name:'Body part split',days:'5 days a week',about:'One or two muscles a day, with an arms and weak points day at the end.',sessions:[
   T('bp1','Back & Biceps',[m('tbar'),m('latpd'),a('csrow',4),a('kneelpd'),a('hammer',4),a('cabcurl')]),
   T('bp2','Chest & Triceps',[m('chestpress'),m('incdb'),a('chestfly',4),a('crossover'),a('triext',4),a('skull')]),
   T('bp3','Legs & Abs',[m('squat'),m('bbrdl'),a('legext',4),a('legcurl',4),a('adductor'),ab('crunchmc')]),
