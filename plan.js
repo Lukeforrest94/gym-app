@@ -16,7 +16,7 @@ food.I={
  veg:[50,3,7,.8,'100g frozen mixed veg'],broc:[35,3,3,.5,'100g broccoli'],peas:[70,5,10,1,'100g peas'],oil:[40,0,0,4.5,'1 tsp oil'],
  mayo:[40,0,1,4,'15g light mayo'],mball:[65,4.5,1,5,'GF meatball'],phd:[237,21,22,11,'PhD Smart Bar'],nuts:[120,5.4,2,10,'20g peanuts'],
  cash:[117,3.6,5.4,9.3,'20g cashews'],pretz:[80,1.3,16,1.3,'20g GF pretzels'],rcake:[35,.7,7.5,.3,'rice cake'],pb:[93,3.8,2,7.5,'15g peanut butter'],
- salad:[20,1,3,.2,'side salad'],swp:[86,1.6,20,.1,'100g sweet potato'],prawn:[70,15.5,0,.8,'100g king prawns'],cod:[80,18,0,.7,'100g cod'],turkey:[110,24,0,1.5,'100g 2% turkey mince'],wrap:[105,3,18,2.5,'GF wrap'],cott:[72,9,3,2.5,'100g cottage cheese'],
+ salad:[20,1,3,.2,'side salad'],swp:[86,1.6,20,.1,'100g sweet potato'],prawn:[70,15.5,0,.8,'100g king prawns'],cod:[80,18,0,.7,'100g cod'],turkey:[110,24,0,1.5,'100g 2% turkey mince'],wrap:[105,3,18,2.5,'GF wrap'],
  green:[35,2.1,4,.4,'100g green beans'],soya:[155,12,6.5,7.6,'100g soya beans']
 };
 food.M=[
@@ -55,7 +55,6 @@ food.M=[
  ['s4','Nut & pretzel ramekin','',['s'],[['nuts',1],['cash',1],['pretz',1]]],
  ['s5','Skyr pot & banana','',['s'],[['skyr',1.5],['banana',1]]],
  ['s6','Rice cakes, peanut butter & banana','',['s'],[['rcake',2],['pb',1],['banana',1]]],
- ['s7','Cottage cheese & rice cakes','',['s'],[['cott',1.5],['rcake',2]]],
  ['s8','Banana','',['s'],[['banana',1]]]
 ];
 
@@ -287,17 +286,17 @@ food.J=['m5','f3','f7']; // jacket potato meals
 food.N={m3:'Brown the mince, add the tomatoes and beans, then simmer for about 15 minutes.',m4:'Brown the mince, add the passata, then simmer for about 15 minutes while the pasta cooks.',m6:'Warm the passata in a pan while the meatballs cook, then stir them through.',m8:'Brown the turkey, add the tomatoes and beans, then simmer for about 15 minutes.',m9:'Brown the turkey, add the tomatoes and simmer for 5–10 minutes, then fill the wraps.',f10:'Cook the prawns last, then stir the hot veg, soya beans and rice through the pan.'};
 // What can be swapped or added, by kind of meal. Swaps stay inside one group, so milk never becomes rice.
 food.G={
- main:{Carbs:['rice','pot','swp','pasta','bread','wrap'],Protein:['chk','thigh','turkey','mince','rump','mball','salmon','cod','basa','haddock','prawn','tunast','tunacan','mack','sard','ff','fillet','egg','cott'],'Veg and beans':['veg','broc','peas','green','soya','salad','beans'],Sauce:['tom','passata'],Extras:['oil','mayo']},
- cooked:{'Eggs and protein':['egg','cott','haddock','salmon'],'Bread and potatoes':['bread','wrap','hash','pot'],'Beans and veg':['beans','tom','veg','salad'],Extras:['oil','mayo']},
+ main:{Carbs:['rice','pot','swp','pasta','bread','wrap'],Protein:['chk','thigh','turkey','mince','rump','mball','salmon','cod','basa','haddock','prawn','tunast','tunacan','mack','sard','ff','fillet','egg'],'Veg and beans':['veg','broc','peas','green','soya','salad','beans'],Sauce:['tom','passata'],Extras:['oil','mayo']},
+ cooked:{'Eggs and protein':['egg','haddock','salmon'],'Bread and potatoes':['bread','wrap','hash','pot'],'Beans and veg':['beans','tom','veg','salad'],Extras:['oil','mayo']},
  sweet:{Cereal:['flakes','oats'],'Milk and yoghurt':['milk','skyr'],Fruit:['banana','berries'],Toppings:['honey','pb','nuts','cash'],'Protein powder':['whey']},
- snack:{'Milk and yoghurt':['milk','skyr','cott'],Fruit:['banana','berries'],'Nuts and crunch':['nuts','cash','pretz','rcake'],Toppings:['honey','pb'],Protein:['whey','phd','egg']}};
+ snack:{'Milk and yoghurt':['milk','skyr'],Fruit:['banana','berries'],'Nuts and crunch':['nuts','cash','pretz','rcake'],Toppings:['honey','pb'],Protein:['whey','phd','egg']}};
 // Usual portion when something is swapped in or added (1 if not listed), and things counted in whole ones
-food.D={pot:3,swp:3,bread:2,wrap:2,hash:3,chk:2,thigh:2,turkey:2,mince:2,rump:2,mball:6,cod:2,basa:2,haddock:2,prawn:2,tunast:1.5,ff:5,fillet:2,egg:3,cott:2,veg:1.5,tom:2,passata:2,milk:3,skyr:3,flakes:2,rcake:2};
+food.D={pot:3,swp:3,bread:2,wrap:2,hash:3,chk:2,thigh:2,turkey:2,mince:2,rump:2,mball:6,cod:2,basa:2,haddock:2,prawn:2,tunast:1.5,ff:5,fillet:2,egg:3,veg:1.5,tom:2,passata:2,milk:3,skyr:3,flakes:2,rcake:2};
 // Shopping: ingredient -> [aisle, name, kind, amount per menu unit, word]. kind g | ml | n (count) | p (whole packs) | c (cupboard, no amount)
 food.A={v:'Fruit and veg',m:'Meat',d:'Dairy and eggs',g:'Free from and cereal',t:'Tins, rice and sauces',s:'Snacks',c:'Check the cupboard',f:'Frozen'};
 food.S={banana:['v','Bananas','n',1],berries:['v','Berries','g',80],pot:['v','Potatoes','g',100],swp:['v','Sweet potatoes','g',100],salad:['v','Salad','n',1,'portion'],
  chk:['m','Chicken breast','g',100],thigh:['m','Chicken thigh fillets','g',100],turkey:['m','Turkey mince (2%)','g',100],mince:['m','Beef mince (5%)','g',100],rump:['m','Rump steak','g',100],mball:['m','Gluten-free meatballs','n',1],
- skyr:['d','Arla Skyr natural','g',100],milk:['d','Semi-skimmed milk','ml',100],egg:['d','Large eggs','n',1],cott:['d','Cottage cheese','g',100],
+ skyr:['d','Arla Skyr natural','g',100],milk:['d','Semi-skimmed milk','ml',100],egg:['d','Large eggs','n',1],
  bread:['g','Schär gluten-free bread','n',1,'slice'],wrap:['g','Gluten-free wraps','n',1],pasta:['g','Gluten-free pasta','g',100],flakes:['g','GF honey nut flakes','g',30],oats:['g','Quaker gluten-free oats','g',50],pretz:['g','Gluten-free pretzels','g',20],
  beans:['t','Branston beans','p',.5,'tin'],tunacan:['t','Tuna','p',1,'tin'],mack:['t','Mackerel in tomato','p',1,'tin'],sard:['t','Sardines in tomato','p',1,'tin'],tom:['t','Chopped tomatoes (400g)','p',.25,'tin'],passata:['t','Passata (500g)','p',.2,'carton'],rice:['t','Ben\u2019s rice','p',1,'pouch'],
  nuts:['s','Peanuts','g',20],cash:['s','Cashews','g',20],rcake:['s','Rice cakes','n',1],phd:['s','PhD Smart Bars','n',1],
