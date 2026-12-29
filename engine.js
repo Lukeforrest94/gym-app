@@ -86,5 +86,11 @@ function adjust({pts,goal,cur,r,from,n=0,log={d:0,avg:0},now}){const D=864e5,st=
  const k=up?Math.min(cur.k+step,Math.round(r.mt*1.35/50)*50):Math.max(cur.k-step,r.min,Math.round(r.mt*.7/50)*50);if(up?k<cur.k+50:k>cur.k-50)return{...o,s:'limit',up};
  let c=cur.c+(k-cur.k)/4,f=cur.f;if(c<50){f=Math.max(40,f-(50-c)*4/9);c=50}
  return{...o,s:'change',up,fast:rate<-.012*mw,to:{k,p:cur.p,c:Math.round(c),f:Math.round(f)}}}
-globalThis.E={macros,adjust,AIM,show:w=>w+' kg',SETS,PCT,floorTo,near,e1rm,e5rm,conf,start,target,next,warmups,plates,level,mult,LV};
+// Rough calories for cardio: METs x kg x hours, including what the body burns at rest. METs follow the 2024 Adult Compendium, on the low side.
+const WALK=[[1.6,2.3],[2.5,2.8],[3.5,3],[4.35,3.5],[5.15,3.8],[5.95,4.8],[7,5.8]],MET={'Incline walk':[4.5,6,8],'Treadmill run':[7,9,11],Bike:[4,6.8,8.8],Rower:[4.8,7,8.5],'Cross trainer':[4,5,9],'Stair climber':[7,9,9.3],Swim:[5,6,9],'Football or sport':[5,7,9],Other:[3,4,6]};
+function burn(k,m,km,r,kg){if(!(kg>0&&m>0))return null;const v=km>0?km/m*60:0;let t;
+ if(k=='Walk'){const s=v&&v<=8?v:3.5,i=WALK.findIndex(x=>x[0]>=s);if(i==0)t=2.3;else if(i<0)t=5.8;else{const[a,b]=WALK[i-1],[c,d]=WALK[i];t=b+(d-b)*(s-a)/(c-a)}}
+ else if(k=='Treadmill run'&&v>=5&&v<=22)t=v+.3;else t=(MET[k]||MET.Other)[r>=8?2:r>0&&r<=4?0:1];
+ return Math.round(t*kg*m/60/10)*10}
+globalThis.E={burn,macros,adjust,AIM,show:w=>w+' kg',SETS,PCT,floorTo,near,e1rm,e5rm,conf,start,target,next,warmups,plates,level,mult,LV};
 })();
