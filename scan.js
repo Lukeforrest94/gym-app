@@ -14,12 +14,17 @@ function parse(code,j){const p=j&&j.product;if(!p||j.status===0)return null;cons
 async function find(code){const a=new AbortController(),t=setTimeout(()=>a.abort(),12e3);try{const r=await fetch(`https://world.openfoodfacts.org/api/v2/product/${norm(code)}.json?fields=product_name,product_name_en,brands,quantity,product_quantity,product_quantity_unit,serving_size,serving_quantity,nutriments,allergens_tags,traces_tags`,{signal:a.signal,credentials:'omit',referrerPolicy:'no-referrer'});
  if(r.status==404)return null;if(!r.ok)throw Error('busy');return parse(norm(code),await r.json())}finally{clearTimeout(t)}}
 let S=null,run=0;
-const can=()=>'BarcodeDetector'in globalThis&&!!navigator.mediaDevices?.getUserMedia;
+const can=()=>!!navigator.mediaDevices?.getUserMedia;
+// The reader is part of the app (zxing.js and its .wasm), so it doesn't depend on the browser having one
+let Z=null;const reader=()=>Z=Z||new Promise((ok,no)=>{const e=document.createElement('script');e.src='zxing.js';e.onload=ok;e.onerror=()=>no(Error('reader'));document.head.append(e)}).then(()=>ZXingWASM.prepareZXingModule({overrides:{locateFile:p=>new URL(p,document.baseURI).href},fireImmediately:true})).catch(e=>{Z=null;throw e});
+const cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+async function read(v){const k=Math.min(1,1280/v.videoWidth);cv.width=Math.round(v.videoWidth*k);cv.height=Math.round(v.videoHeight*k);cx.drawImage(v,0,0,cv.width,cv.height);
+ return(await ZXingWASM.readBarcodes(cx.getImageData(0,0,cv.width,cv.height),{formats:['EAN13','EAN8','UPCA'],tryHarder:true,maxNumberOfSymbols:4})).map(b=>digits(b.text)).find(valid)||''}
 function stop(){run++;if(S){for(const t of S.getTracks())t.stop();S=null}}
 // Reads until it sees the same valid barcode twice in a row
-async function start(video,done){stop();const me=run,D=new BarcodeDetector({formats:['ean_13','ean_8','upc_a','upc_e']});
+async function start(video,done){stop();const me=run;
  const s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'environment',width:{ideal:1280},height:{ideal:720}}});if(me!=run){for(const t of s.getTracks())t.stop();return}
- S=s;video.srcObject=s;await video.play();let last='';
- const look=async()=>{if(me!=run)return;let c='';try{if(video.readyState>1)c=(await D.detect(video)).map(b=>digits(b.rawValue)).find(valid)||''}catch(e){}if(me!=run)return;if(c&&c==last){stop();return done(norm(c))}if(c)last=c;setTimeout(look,150)};look()}
+ S=s;video.srcObject=s;await video.play();await reader();let last='';
+ const look=async()=>{if(me!=run)return;let c='';try{if(video.readyState>1&&video.videoWidth)c=await read(video)}catch(e){}if(me!=run)return;if(c&&c==last){stop();return done(norm(c))}if(c)last=c;setTimeout(look,100)};look()}
 const light=()=>{const t=S?.getVideoTracks()[0];return t?.getCapabilities?.().torch?t:null};
 globalThis.SCAN={valid,norm,parse,find,can,start,stop,light}})();
