@@ -22,7 +22,7 @@ H.lentil=[['Microwave',2,'about 1–2 min','Until piping hot.']];H.chick=[['Micr
 const T={};const t=(ids,...x)=>ids.split(' ').forEach(i=>T[i]=x);
 t('chk thigh mince rump turkey pork','meat');t('mball','meat','egg','dairy','soya');t('mball2','meat','gluten','egg','dairy','soya');t('salmon basa haddock tunast tunacan mack sard cod ff fillet','fish');t('ff2 fillet2','fish','gluten');t('prawn','shell');
 t('skyr milk cheddar halloumi','dairy');t('whey','dairy','soya');t('phd','dairy','soya','nuts','gluten','egg');t('egg','egg');t('quorn','egg');t('mayo','egg');t('vmayo','soya');t('bread wrap','egg','soya');t('bread2 wrap2','gluten','soya');
-t('poats','gluten','soya');t('pasta2 oats2 couscous hash2','gluten');t('noodle','gluten','egg');t('flakes2','gluten','nv');t('flakes','nuts','nv');t('cornf honey','nv');t('soymilk soyog tofu soym soya','soya');t('nuts cash pb','nuts');
+t('poats','gluten','soya');t('pasta2 oats2 couscous hash2','gluten');t('noodle','gluten','egg');t('flakes2','gluten','nv');t('flakes','nuts','nv');t('cornf honey','nv');t('hpsoy soymilk soyog tofu soym soya','soya');t('nuts cash pb','nuts');
 t('banana berries hash beans oats rice pasta pot swp passata tom veg broc peas green salad oil pretz rcake cocomilk cocoyog peap maple ricenood lentil chick kidney stirv spin carrot apple');
 const AVOID=[['gluten','Gluten'],['dairy','Dairy or lactose'],['egg','Eggs'],['nuts','Nuts and peanuts'],['fish','Fish'],['shell','Shellfish'],['soya','Soya']],STYLE=[['all','Everything'],['pesc','Fish, no meat'],['veg','Vegetarian'],['vegan','Vegan']];
 const no=d=>new Set([...(d.avoid||[]),...({pesc:['meat'],veg:['meat','fish','shell'],vegan:['meat','fish','shell','dairy','egg','nv']}[d.style]||[])]);

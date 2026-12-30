@@ -4,7 +4,7 @@
 const food={};
 food.I={
  skyr:[61,10,4,.2,'Arla Skyr natural 100g'],banana:[105,1.3,27,.4,'banana'],berries:[32,.6,7,.2,'80g berries'],honey:[46,0,12,0,'15g honey'],
- flakes:[119,2.3,23.7,1.3,'30g GF honey nut flakes'],milk:[46,3.6,4.7,1.7,'100ml semi-skimmed'],egg:[78,6.3,.3,5.4,'large egg'],
+ flakes:[119,2.3,23.7,1.3,'30g GF honey nut flakes'],milk:[46,3.6,4.7,1.7,'100ml semi-skimmed'],hpsoy:[57,5,2.5,2.8,'100ml Alpro High Protein Soya'],egg:[78,6.3,.3,5.4,'large egg'],
  hash:[90,1,11,4.5,'GF hash brown'],beans:[150,9,26,.4,'½ can Branston beans'],bread:[75,1,12,2.5,'Schär GF slice'],
  oats:[187,5.5,30,4,'50g Quaker GF oats'],poats:[143,8,20,2.9,'sachet Quaker protein oats'],whey:[103,20,1.1,1.9,'25g MyProtein vanilla'],
  chk:[106,24,0,1.1,'100g chicken breast'],thigh:[150,19,0,8,'100g chicken thigh'],mince:[130,22,0,4.7,'100g 5% mince'],
@@ -22,9 +22,9 @@ food.I={
 food.M=[
  ['b1','Skyr bowl','',['b'],[['skyr',3],['banana',1],['berries',1],['honey',1],['flakes',1]]],
  ['b2','Eggs, hash browns & beans','',['b'],[['egg',3],['hash',3],['beans',1],['bread',1]]],
- ['b3','Honey nut flakes + shake','',['b'],[['flakes',2],['milk',3],['whey',1],['banana',1]]],
- ['b4','Protein porridge','',['b'],[['oats',1.4],['milk',2.5],['whey',1],['banana',1],['honey',.7]]],
- ['b7','Quaker protein oats & banana','warn',['b'],[['poats',2],['milk',4],['banana',1]]],
+ ['b3','Honey nut flakes + shake','',['b'],[['flakes',2],['hpsoy',3],['whey',1],['banana',1]]],
+ ['b4','Protein porridge','',['b'],[['oats',1.4],['hpsoy',2.5],['whey',1],['banana',1],['honey',.7]]],
+ ['b7','Quaker protein oats & banana','warn',['b'],[['poats',2],['hpsoy',4],['banana',1]]],
  ['b5','Scrambled eggs on toast','',['b'],[['egg',4],['bread',2],['beans',1]]],
  ['b6','Egg & bean breakfast wraps','',['b'],[['egg',3],['wrap',2],['beans',1]]],
  ['m1','Chicken, rice & veg','meat',['l','d','t'],[['chk',2],['rice',1],['veg',1.5],['oil',1]]],
@@ -50,7 +50,7 @@ food.M=[
  ['f10','Prawn stir-fry with rice','fish',['l','d','t'],[['prawn',2],['rice',1],['veg',1.5],['soya',1],['oil',1]]],
  ['f11','Prawn wraps','fish',['l','t'],[['prawn',1.5],['wrap',2],['mayo',1],['salad',1]]],
  ['f12','Cod tacos in GF wraps','fish',['l','d','t'],[['cod',2],['wrap',2],['tom',1],['mayo',1],['salad',1]]],
- ['s1','Protein shake with milk','',['s'],[['whey',1],['milk',3]]],
+ ['s1','Protein shake with soya milk','',['s'],[['whey',1],['hpsoy',3]]],
  ['s2','Protein shake with water','',['s'],[['whey',1]]],
  ['s3','PhD Smart Bar','warn',['s'],[['phd',1]]],
  ['s4','Nut & pretzel ramekin','',['s'],[['nuts',1],['cash',1],['pretz',1]]],
@@ -289,15 +289,15 @@ food.N={m3:'Brown the mince, add the tomatoes and beans, then simmer for about 1
 food.G={
  main:{Carbs:['rice','pot','swp','pasta','bread','wrap'],Protein:['chk','thigh','turkey','mince','rump','mball','salmon','cod','basa','haddock','prawn','tunast','tunacan','mack','sard','ff','fillet','egg'],'Veg and beans':['veg','broc','peas','green','soya','salad','beans'],Sauce:['tom','passata'],Extras:['oil','mayo']},
  cooked:{'Eggs and protein':['egg','haddock','salmon'],'Bread and potatoes':['bread','wrap','hash','pot'],'Beans and veg':['beans','tom','veg','salad'],Extras:['oil','mayo']},
- sweet:{Cereal:['flakes','oats','poats'],'Milk and yoghurt':['milk','skyr'],Fruit:['banana','berries'],Toppings:['honey','pb','nuts','cash'],'Protein powder':['whey']},
- snack:{'Milk and yoghurt':['milk','skyr'],Fruit:['banana','berries'],'Nuts and crunch':['nuts','cash','pretz','rcake'],Toppings:['honey','pb'],Protein:['whey','phd','egg']}};
+ sweet:{Cereal:['flakes','oats','poats'],'Milk and yoghurt':['hpsoy','milk','skyr'],Fruit:['banana','berries'],Toppings:['honey','pb','nuts','cash'],'Protein powder':['whey']},
+ snack:{'Milk and yoghurt':['hpsoy','milk','skyr'],Fruit:['banana','berries'],'Nuts and crunch':['nuts','cash','pretz','rcake'],Toppings:['honey','pb'],Protein:['whey','phd','egg']}};
 // Usual portion when something is swapped in or added (1 if not listed), and things counted in whole ones
-food.D={pot:3,swp:3,bread:2,wrap:2,hash:3,chk:2,thigh:2,turkey:2,mince:2,rump:2,mball:6,cod:2,basa:2,haddock:2,prawn:2,tunast:1.5,ff:5,fillet:2,egg:3,veg:1.5,tom:2,passata:2,milk:3,skyr:3,flakes:2,rcake:2,poats:2};
+food.D={pot:3,swp:3,bread:2,wrap:2,hash:3,chk:2,thigh:2,turkey:2,mince:2,rump:2,mball:6,cod:2,basa:2,haddock:2,prawn:2,tunast:1.5,ff:5,fillet:2,egg:3,veg:1.5,tom:2,passata:2,milk:3,hpsoy:3,skyr:3,flakes:2,rcake:2,poats:2};
 // Shopping: ingredient -> [aisle, name, kind, amount per menu unit, word]. kind g | ml | n (count) | p (whole packs) | c (cupboard, no amount)
 food.A={v:'Fruit and veg',m:'Meat',d:'Dairy and eggs',g:'Free from and cereal',t:'Tins, rice and sauces',s:'Snacks',c:'Check the cupboard',f:'Frozen'};
 food.S={banana:['v','Bananas','n',1],berries:['v','Berries','g',80],pot:['v','Potatoes','g',100],swp:['v','Sweet potatoes','g',100],salad:['v','Salad','n',1,'portion'],
  chk:['m','Chicken breast','g',100],thigh:['m','Chicken thigh fillets','g',100],turkey:['m','Turkey mince (2%)','g',100],mince:['m','Beef mince (5%)','g',100],rump:['m','Rump steak','g',100],mball:['m','Gluten-free meatballs','n',1],
- skyr:['d','Arla Skyr natural','g',100],milk:['d','Semi-skimmed milk','ml',100],egg:['d','Large eggs','n',1],
+ skyr:['d','Arla Skyr natural','g',100],milk:['d','Semi-skimmed milk','ml',100],hpsoy:['d','Alpro High Protein Soya, original','ml',100],egg:['d','Large eggs','n',1],
  bread:['g','Schär gluten-free bread','n',1,'slice'],wrap:['g','Gluten-free wraps','n',1],pasta:['g','Gluten-free pasta','g',100],flakes:['g','GF honey nut flakes','g',30],oats:['g','Quaker gluten-free oats','g',50],poats:['g','Quaker protein oats, original','n',1,'sachet'],pretz:['g','Gluten-free pretzels','g',20],
  beans:['t','Branston beans','p',.5,'tin'],tunacan:['t','Tuna','p',1,'tin'],mack:['t','Mackerel in tomato','p',1,'tin'],sard:['t','Sardines in tomato','p',1,'tin'],tom:['t','Chopped tomatoes (400g)','p',.25,'tin'],passata:['t','Passata (500g)','p',.2,'carton'],rice:['t','Ben\u2019s rice','p',1,'pouch'],
  nuts:['s','Peanuts','g',20],cash:['s','Cashews','g',20],rcake:['s','Rice cakes','n',1],phd:['s','PhD Smart Bars','n',1],
